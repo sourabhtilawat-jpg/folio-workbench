@@ -11,8 +11,8 @@ android {
         applicationId 'com.sourabhtilawat.folio'
         minSdk 24
         targetSdk 36
-        versionCode 7
-        versionName '1.3.1'
+        versionCode 8
+        versionName '1.3.2'
 
         // ---- AdMob IDs ----------------------------------------------------------
         // Sourabh Tilawat's AdMob IDs (publisher pub-8777673532212285).
