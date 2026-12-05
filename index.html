@@ -1252,8 +1252,9 @@ const TOOLS=[
     return out1(baseName(it.file.name)+"_protected.pdf",doc.output("blob"),"Password added. You'll need it to open the file.",{locked:true}); }},
  {id:"unlock",g:5,code:"OPEN",name:"Unlock PDF",desc:"Remove a password from a PDF you can open.",accept:"pdf",batch:true,btn:"Unlock PDF",
   opts:()=>F("Current password",P("pw","Leave empty if it opens without one"),"Needed only if the PDF asks for a password to open.")+`<p class="note">The unlocked copy stores pages as images, so its text can't be selected.</p>`,
-  async run(p,o){ const it=pdfOne(), out=await PDFDocument.create();
-    await rasterize(it.buf,{scale:1.8,password:o.pw||undefined},async(c,w,h,i,n)=>{ p(`Unlocking page ${i} of ${n}`,i/n); await rasterPage(out,c,w,h,.88); });
+  async run(p,o){ const it=pdfOne(); if(it.locked&&!o.pw) throw new Error(`${it.file.name} needs its password. Type it in Current password, then press Unlock PDF.`); const out=await PDFDocument.create();
+    try{ await rasterize(it.buf,{scale:1.8,password:o.pw||undefined},async(c,w,h,i,n)=>{ p(`Unlocking page ${i} of ${n}`,i/n); await rasterPage(out,c,w,h,.88); }); }
+    catch(e){ if(/needs a password/.test(e.message||"")) throw new Error(`${it.file.name} needs its password. Type it in Current password, then press Unlock PDF.`); throw e; }
     return out1(baseName(it.file.name)+"_unlocked.pdf",pdfBlob(await out.save()),"Password removed."); }},
 
 /* AI & OCR */
@@ -1421,6 +1422,15 @@ $("fileIn").onchange=e=>{ addFiles(e.target.files); e.target.value=""; };
 ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{ e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop",e=>{ e.stopPropagation(); addFiles(e.dataTransfer.files); });
 
+async function probePdf(buf){
+  const enc=/\/Encrypt\b/.test(new TextDecoder("latin1").decode(new Uint8Array(buf).subarray(Math.max(0,buf.byteLength-400000))));
+  let d=null;
+  try{ d=await pdfjsLib.getDocument({data:copyBytes(buf)}).promise;
+    const pg=await d.getPage(1), v=pg.getViewport({scale:1});
+    return {pages:d.numPages,paper:paperName(v.width,v.height),enc}; }
+  catch(e){ return (e&&e.name==="PasswordException")?{locked:true}:{}; }
+  finally{ if(d) d.destroy().catch(()=>{}); }
+}
 async function addFiles(list){
   if(!cur) return; const A=ACC[cur.accept], isPdf=cur.accept==="pdf", many=cur.multi||cur.batch;
   const ok=[...list].filter(f=>A.re.test(f.name)||(cur.accept==="img"&&/^image\//.test(f.type)));
@@ -1429,7 +1439,7 @@ async function addFiles(list){
   for(const f of (many?ok:ok.slice(0,1))){
     if(cur.max&&items.length>=cur.max){ toast(`This tool takes ${cur.max} files.`); break; }
     const it={file:f,buf:await f.arrayBuffer()};
-    if(isPdf){ try{ const d=await loadLib(it.buf); it.pages=d.getPageCount(); it.enc=d.isEncrypted; const s=d.getPage(0).getSize(); it.paper=paperName(s.width,s.height); }catch(e){ if(cur.lenient){ it.pages="?"; it.paper="damaged"; } else it.bad=true; } }
+    if(isPdf){ try{ const d=await loadLib(it.buf); it.pages=d.getPageCount(); it.enc=d.isEncrypted; const s=d.getPage(0).getSize(); it.paper=paperName(s.width,s.height); }catch(e){ const pr=await probePdf(it.buf); if(pr.locked){ it.enc=true; it.locked=true; it.pages="?"; it.paper="locked"; } else if(pr.pages){ it.pages=pr.pages; it.paper=pr.paper; it.enc=pr.enc; } else if(cur.lenient){ it.pages="?"; it.paper="damaged"; } else it.bad=true; } }
     items.push(it);
   }
   $("results").hidden=true; $("err").hidden=true; closePV(); renderFiles();
@@ -1455,7 +1465,7 @@ function fileThumb(it){
 function renderFiles(){
   const isPdf=cur.accept==="pdf", A=ACC[cur.accept], many=cur.multi||cur.batch;
   $("fileList").innerHTML=items.map((it,i)=>{
-    const sub=!isPdf?fmtBytes(it.file.size):it.bad?`<span class="lock">Not a readable PDF. Try Repair PDF.</span>`:`${it.pages} page${it.pages===1?"":"s"} · ${it.paper} · ${fmtBytes(it.file.size)}${it.enc?` · <span class="lock">password-protected</span>`:""}`;
+    const sub=!isPdf?fmtBytes(it.file.size):it.bad?`<span class="lock">Not a readable PDF. Try Repair PDF.</span>`:it.locked?`${fmtBytes(it.file.size)} · <span class="lock">${cur.id==="unlock"?"Password-protected. Type its password under Options.":"Password-protected. Open it with Unlock PDF first."}</span>`:`${it.pages} page${it.pages===1?"":"s"} · ${it.paper} · ${fmtBytes(it.file.size)}${it.enc?` · <span class="lock">password-protected</span>`:""}`;
     const mv=cur.multi&&!cur.batch?`<button class="iconbtn" data-a="up" data-i="${i}" ${i===0?"disabled":""} aria-label="Move up">↑</button><button class="iconbtn" data-a="dn" data-i="${i}" ${i===items.length-1?"disabled":""} aria-label="Move down">↓</button>`:"";
     const lab=cur.id==="compare"?(i?"New":"Old"):cur.id==="mix"?(i?"B":"A"):i+1;
     return `<li class="file"><span class="idx">${lab}</span><span class="ft" data-th="${i}">${fileBadge(it.file.name)}</span><div class="meta"><div class="nm">${esc(it.file.name)}</div><div class="sub">${sub}</div></div>${mv}<button class="iconbtn" data-a="rm" data-i="${i}" aria-label="Remove ${esc(it.file.name)}">×</button></li>`;
