@@ -3,7 +3,7 @@ name: Build app bundle
 
 on:
   push:
-    branches: [main, release-1.5]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
