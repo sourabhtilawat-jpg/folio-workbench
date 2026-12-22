@@ -1,6 +1,6 @@
 # Privacy Policy — Folio Workbench
 
-_Last updated: 9 November 2026_
+_Last updated: 22 December 2026_
 
 Folio Workbench is developed by Sourabh Tilawat. This policy explains how the app handles your information.
 
@@ -23,11 +23,12 @@ The free Android version shows ads provided by Google AdMob. To show and measure
 On Android you can buy Folio Pro, a one-time unlock, through Google Play. Google handles the payment and your payment details; the developer never sees them. The app only asks Google Play whether your Google account owns Folio Pro and remembers the answer on your device so Pro works offline. Google's handling of the purchase is covered by the [Google Privacy Policy](https://policies.google.com/privacy).
 
 ## What is stored on your device
-To save you time, the app remembers your option choices, the signature you last created and whether Folio Pro is unlocked. These stay only in the app's private storage on your device. Clearing the app's data or uninstalling it removes them.
+To save you time, the app remembers your option choices, the signature you last created, whether Folio Pro is unlocked, and in the PDF Reader your recently opened files (up to 8, so you can reopen them), the page you were reading and any comments you have not saved yet. These stay only in the app's private storage on your device and are never uploaded. You can remove a recent file with its × button; clearing the app's data or uninstalling it removes everything.
 
 ## Permissions
 - **Internet:** used to show ads in the free version and to download optional OCR language packs the first time you choose a language that is not built in. Your files are never sent.
 - **Advertising ID:** used by Google AdMob in the free version, as described above.
+- **Camera:** used only by the document scanner, and only while it is open, to take pictures of documents. The pictures are processed on your device (edge detection, straightening, clean-up) and saved where you choose. They are never uploaded or shared. You can deny camera access and import photos instead.
 - **Storage (Android 9 and older only):** used to save the files you create to your Downloads folder.
 
 Files you choose with the file picker or share to the app are opened only to perform the task you asked for.

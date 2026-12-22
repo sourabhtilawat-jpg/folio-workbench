@@ -54,6 +54,8 @@ import java.util.UUID;
 
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
+    private static final int CAM_REQ = 9;
+    private android.webkit.PermissionRequest pendingCam;
     private static final String BASE = "https://" + HOST + "/";
     private static final int PICK_FILES = 41;
 
@@ -94,6 +96,7 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
         s.setSupportZoom(false);
+        s.setMediaPlaybackRequiresUserGesture(false);
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -140,6 +143,23 @@ public class MainActivity extends Activity {
         });
 
         web.setWebChromeClient(new WebChromeClient() {
+            /** The document scanner asks for the camera; it is used only on the phone. */
+            @Override
+            public void onPermissionRequest(final android.webkit.PermissionRequest request) {
+                runOnUiThread(() -> {
+                    boolean cam = false;
+                    for (String r : request.getResources()) if (android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) cam = true;
+                    if (!cam || !HOST.equals(request.getOrigin().getHost())) { request.deny(); return; }
+                    if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+                    } else {
+                        if (pendingCam != null) pendingCam.deny();
+                        pendingCam = request;
+                        requestPermissions(new String[]{Manifest.permission.CAMERA}, CAM_REQ);
+                    }
+                });
+            }
+
             @Override
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
@@ -199,6 +219,16 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(code, perms, res);
+        if (code == CAM_REQ && pendingCam != null) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) pendingCam.grant(new String[]{android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+            else pendingCam.deny();
+            pendingCam = null;
+        }
+    }
+
+    @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         takeIncoming(intent);
@@ -222,7 +252,7 @@ public class MainActivity extends Activity {
         for (Uri u : uris) {
             incoming.add(u);
             String type = getContentResolver().getType(u);
-            incomingMeta.add(new String[]{displayName(u), type == null ? "application/pdf" : type, "new"});
+            incomingMeta.add(new String[]{displayName(u), type == null ? "application/pdf" : type, "new", Intent.ACTION_VIEW.equals(action) ? "1" : "0"});
         }
     }
 
@@ -233,7 +263,9 @@ public class MainActivity extends Activity {
             if (!"new".equals(m[2])) continue;
             m[2] = "sent";
             if (js.length() > 1) js.append(',');
-            js.append("{url:'/__incoming/").append(i).append("',name:").append(jsString(m[0])).append(",type:").append(jsString(m[1])).append('}');
+            js.append("{url:'/__incoming/").append(i).append("',name:").append(jsString(m[0])).append(",type:").append(jsString(m[1]));
+            if (m.length > 3 && "1".equals(m[3])) js.append(",view:true");
+            js.append('}');
         }
         js.append(']');
         if (js.length() > 2) web.evaluateJavascript("window.folioIncoming&&window.folioIncoming(" + js + ")", null);
