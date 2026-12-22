@@ -25,6 +25,7 @@ import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
+import androidx.core.content.FileProvider;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -55,6 +56,8 @@ import java.util.UUID;
 public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final int CAM_REQ = 9;
+    private static final int SAVE_AS = 11;
+    private String[] pendingSaveAs;
     private android.webkit.PermissionRequest pendingCam;
     private static final String BASE = "https://" + HOST + "/";
     private static final int PICK_FILES = 41;
@@ -288,6 +291,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == SAVE_AS) { finishSaveAs(resultCode == RESULT_OK && data != null ? data.getData() : null); return; }
         if (requestCode != PICK_FILES || fileCallback == null) return;
         Uri[] result = null;
         if (resultCode == RESULT_OK && data != null) {
@@ -343,6 +347,49 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** Opens Android's share sheet (WhatsApp, Gmail, Drive…) with the finished file. */
+        @JavascriptInterface
+        public String share(String id) {
+            String[] m = saveMeta.remove(id);
+            File tmp = new File(m[2]);
+            try {
+                saveStreams.remove(id).close();
+                File dir = new File(getCacheDir(), "shared");
+                File[] old = dir.listFiles();
+                if (old != null) for (File f : old) f.delete();
+                dir.mkdirs();
+                File f = new File(dir, m[0]);
+                if (!tmp.renameTo(f)) {
+                    try (InputStream in = new FileInputStream(tmp); OutputStream out = new FileOutputStream(f)) { copy(in, out); }
+                    tmp.delete();
+                }
+                Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".files", f);
+                Intent send = new Intent(Intent.ACTION_SEND).setType(m[1]).putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                send.setClipData(ClipData.newRawUri(m[0], uri));
+                runOnUiThread(() -> startActivity(Intent.createChooser(send, "Share " + m[0])));
+                return "ok";
+            } catch (Exception e) {
+                tmp.delete();
+                return "Couldn't share " + m[0] + ": " + e.getMessage();
+            }
+        }
+
+        /** Lets the person choose the folder and name (phone storage, SD card, Google Drive…). */
+        @JavascriptInterface
+        public String saveAs(String id) {
+            String[] m = saveMeta.remove(id);
+            try {
+                saveStreams.remove(id).close();
+                pendingSaveAs = m;
+                Intent pick = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(m[1]).putExtra(Intent.EXTRA_TITLE, m[0]);
+                runOnUiThread(() -> startActivityForResult(pick, SAVE_AS));
+                return "ok";
+            } catch (Exception e) {
+                new File(m[2]).delete();
+                return "Couldn't save " + m[0] + ": " + e.getMessage();
+            }
+        }
+
         @JavascriptInterface
         public String finish(String id) {
             String[] m = saveMeta.remove(id);
@@ -357,6 +404,27 @@ public class MainActivity extends Activity {
                 tmp.delete();
             }
         }
+    }
+
+    /** Finishes "Save to…": copies the prepared file into the place the person picked. */
+    private void finishSaveAs(Uri dest) {
+        String[] m = pendingSaveAs;
+        pendingSaveAs = null;
+        if (m == null) return;
+        File tmp = new File(m[2]);
+        String msg;
+        if (dest == null) msg = null;
+        else {
+            try (InputStream in = new FileInputStream(tmp); OutputStream out = getContentResolver().openOutputStream(dest)) {
+                if (out == null) throw new IOException("that place can't be written to");
+                copy(in, out);
+                msg = "Saved " + m[0];
+            } catch (Exception e) {
+                msg = "Couldn't save " + m[0] + ": " + e.getMessage();
+            }
+        }
+        tmp.delete();
+        if (msg != null && web != null) web.evaluateJavascript("window.folioToast&&window.folioToast(" + jsString(msg) + ")", null);
     }
 
     private String writeToDownloads(File src, String name, String mime) throws IOException {

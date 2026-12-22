@@ -11,8 +11,8 @@ android {
         applicationId 'com.sourabhtilawat.folio'
         minSdk 24
         targetSdk 36
-        versionCode 9
-        versionName '1.4.0'
+        versionCode 10
+        versionName '1.5.0'
 
         // ---- AdMob IDs ----------------------------------------------------------
         // Sourabh Tilawat's AdMob IDs (publisher pub-8777673532212285).
@@ -43,4 +43,6 @@ dependencies {
     // Google AdMob ads (free version only) and Google's consent form (UMP).
     implementation 'com.google.android.gms:play-services-ads:24.4.0'
     implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
+    // Share sheet: hands finished files to WhatsApp, Gmail, Drive and others.
+    implementation 'androidx.core:core:1.13.1'
 }

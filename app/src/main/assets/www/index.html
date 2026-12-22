@@ -396,7 +396,8 @@ kbd{font-family:var(--f-mono);font-size:11px;padding:2px 6px;border-radius:6px;b
 .pro-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .pro-acts .run{flex:1 1 100%;margin:0}
 .pro-fine{margin:14px 0 0;color:var(--muted);font-size:12.5px;line-height:1.45}
-.run .pro-lock{font-family:var(--f-mono);font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.18)}/*FX-CSS*//* ===== FX: Scanner + Reader (full-screen views) ===== */
+.run .pro-lock{font-family:var(--f-mono);font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.18)}/*UP15-CSS*/.progx{margin-left:10px;border:1px solid var(--line,#d8dde6);background:transparent;color:inherit;border-radius:999px;padding:3px 12px;font:600 12px/1.4 inherit;font-family:inherit;cursor:pointer}.progx:hover{background:rgba(229,72,77,.1);border-color:#E5484D;color:#C9353A}.res-head .sizes{margin:.25em 0 0;font:600 13px/1.4 ui-monospace,Menlo,monospace;opacity:.8}/*UP15-CSS-END*/
+/*FX-CSS*//* ===== FX: Scanner + Reader (full-screen views) ===== */
 body.fx-on{overflow:hidden}
 body.fx-on .actionbar{display:none!important}
 .fx{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -474,7 +475,7 @@ body.fx-on .actionbar{display:none!important}
 .sc-loupe{position:absolute;width:110px;height:110px;border-radius:50%;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.6);pointer-events:none;overflow:hidden}
 .sc-rev{flex:1;min-height:0;display:flex;flex-direction:column}
 .sc-big{flex:1;min-height:0;display:grid;place-items:center;padding:14px;position:relative}
-.sc-big img{max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 12px 40px -10px rgba(0,0,0,.8);background:#fff}
+.sc-big img{position:absolute;left:14px;top:14px;width:calc(100% - 28px);height:calc(100% - 28px);object-fit:contain;filter:drop-shadow(0 12px 22px rgba(0,0,0,.65))}
 .sc-filt{flex:none;display:flex;gap:8px;justify-content:safe center;padding:4px 10px 10px;overflow-x:auto}
 .sc-filt button{flex:none;height:34px;padding:0 14px;border-radius:999px;border:1px solid #2A3244;background:#131925;color:#D7DEEA;font:600 13px/1 inherit;font-family:inherit;cursor:pointer}
 .sc-filt button.on{background:#F2F5FA;color:#0D1118;border-color:#F2F5FA}
@@ -570,6 +571,10 @@ body.fx-on .actionbar{display:none!important}
 
 #rdColors{display:flex;align-items:center;flex:none}
 @media (max-width:600px){ #rdTextBtn,#rdNight{display:none!important} .rd-anno .fx-btn{min-width:54px} }
+.fx-check{display:flex;gap:10px;align-items:flex-start;margin:6px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.fx-check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent);flex:none}
+.fx-check b{display:block;font-size:14px}.fx-check small{display:block;opacity:.7;font-size:12.5px;line-height:1.4;margin-top:2px}
+.fx-note{font-size:12.5px;opacity:.75;margin:0 0 10px;line-height:1.4}
 /*FX-CSS-END*/
 
 .overlay{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,#05080F 45%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;justify-content:center;align-items:flex-start;padding:max(9vh,calc(env(safe-area-inset-top,0px) + 20px)) max(16px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));animation:fade .2s ease;overflow:auto}
@@ -692,7 +697,7 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);display
         <div class="phead"><h3>Options</h3><button class="linkbtn" id="optReset" type="button">Reset to defaults</button></div>
         <div class="opts" id="opts"></div>
         <button class="run" id="run" type="button" disabled>Run</button>
-        <div class="progress" id="prog" hidden><div class="bar"><i id="barI"></i></div><div class="prow"><span id="progT"></span><b id="progPct">0%</b></div></div>
+        <div class="progress" id="prog" hidden><div class="bar"><i id="barI"></i></div><div class="prow"><span id="progT"></span><b id="progPct">0%</b><button type="button" class="progx" id="progX">Cancel</button></div></div>
         <div class="err" id="err" role="alert" hidden></div>
       </div>
     </div>
@@ -757,6 +762,8 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);display
     <button class="fx-btn" type="button" id="scAdd"><span data-ic="camera"></span>Add page</button>
     <button class="fx-btn" type="button" id="scCrop"><span data-ic="crop"></span>Crop</button>
     <button class="fx-btn" type="button" id="scRot"><span data-ic="rotate"></span>Rotate</button>
+    <button class="fx-btn" type="button" id="scFlat" aria-pressed="false"><span data-ic="flat"></span>Flatten</button>
+    <button class="fx-btn" type="button" id="scSplit"><span data-ic="split"></span>Split book</button>
     <button class="fx-btn" type="button" id="scLeft"><span data-ic="left"></span>Move</button>
     <button class="fx-btn" type="button" id="scRight"><span data-ic="right"></span>Move</button>
     <button class="fx-btn" type="button" id="scDel"><span data-ic="trash"></span>Delete</button>
@@ -770,10 +777,13 @@ footer{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);display
       <div class="field"><label for="scName">File name</label><input type="text" id="scName"></div>
       <div class="field"><label for="scSize">Page size</label><select id="scSize"><option value="auto">Same as the document</option><option value="A4">A4</option><option value="Letter">Letter</option></select></div>
       <div class="field"><label for="scQ">Quality</label><select id="scQ"><option value="0.8">Standard (smaller file)</option><option value="0.92">High</option></select></div>
+      <label class="fx-check"><input type="checkbox" id="scOcrOn"><span><b>Make text searchable</b><small>Reads the text on your phone, so you can search and copy it in any PDF app. Adds a few seconds per page.</small></span></label>
+      <div class="field" id="scLangF"><label for="scLang">Text language</label><select id="scLang"><option value="eng">English</option><option value="eng+hin">English + Hindi</option><option value="hin">Hindi</option></select></div>
+      <p class="fx-note" id="scBwNote" hidden>Black &amp; white pages are saved as pure 1-bit images: razor-sharp and several times smaller.</p>
       <div class="fx-acts">
         <button class="fx-primary" type="button" id="scSavePdf"><span data-ic="save"></span>Save as PDF</button>
         <button class="fx-sec" type="button" id="scSaveJpg"><span data-ic="image"></span>Save as JPG</button>
-        <button class="fx-sec" type="button" id="scOcr"><span data-ic="text"></span>Searchable PDF (OCR)<span class="tag pro" id="scOcrPro" hidden>PRO</span></button>
+        <button class="fx-sec" type="button" id="scOcr"><span data-ic="text"></span>Word or text file (OCR)<span class="tag pro" id="scOcrPro" hidden>PRO</span></button>
         <button class="fx-sec" type="button" id="scTools"><span data-ic="tools"></span>More tools: compress, sign, protect…</button>
         <button class="fx-sec" type="button" id="scSaveX">Cancel</button>
       </div>
@@ -954,13 +964,13 @@ async function openPdfjs(buf,password){
     throw new Error("This file couldn't be read as a PDF.");
   }
 }
-async function rasterize(buf,{scale,password,only},each){
+async function rasterize(buf,{scale,password,only,maxPx},each){
   const doc=await openPdfjs(buf,password);
   try{
     for(let i=1;i<=doc.numPages;i++){
       if(only && !only.has(i)) continue;
       const page=await doc.getPage(i);
-      const v1=page.getViewport({scale:1}), vp=page.getViewport({scale});
+      const v1=page.getViewport({scale:1}), vp=page.getViewport({scale:maxPx?Math.min(scale,Math.sqrt(maxPx/(v1.width*v1.height))):scale});
       const c=document.createElement("canvas"); c.width=Math.ceil(vp.width); c.height=Math.ceil(vp.height);
       const ctx=c.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,c.width,c.height);
       await page.render({canvasContext:ctx,viewport:vp}).promise;
@@ -1217,6 +1227,414 @@ const ACC={
 };
 const rasterPage = async (out,c,w,h,q) => { const img=await out.embedJpg(await canvasBytes(c,"image/jpeg",q)); out.addPage([w,h]).drawImage(img,{x:0,y:0,width:w,height:h}); };
 
+/*UP15-JS*/
+/* ---------- 1.5: shared helpers ---------- */
+const PN=n=>PDFLib.PDFName.of(n);
+const pdfNum=o=>o&&typeof o.asNumber==="function"?o.asNumber():null;
+const CANCELLED=new Error("Stopped. Nothing was saved.");
+/* A black & white canvas as a 1-bit image: about 10x smaller than JPEG and razor-sharp. White = 1. */
+function bitsImage(doc,c,thr){ thr=thr||128; const W=c.width,H=c.height, d=c.getContext("2d").getImageData(0,0,W,H).data, rb=(W+7)>>3, bits=new Uint8Array(rb*H);
+  for(let y=0;y<H;y++){ const row=y*rb; for(let x=0,i=y*W*4;x<W;x++,i+=4){ if(d[i]*77+d[i+1]*150+d[i+2]*29>=thr*256) bits[row+(x>>3)]|=0x80>>(x&7); } }
+  return doc.context.register(doc.context.flateStream(bits,{Type:"XObject",Subtype:"Image",Width:W,Height:H,ColorSpace:"DeviceGray",BitsPerComponent:1})); }
+function drawXObj(pg,ref,x,y,w,h){ const name=pg.node.newXObject("Im",ref); pg.pushOperators(PDFLib.pushGraphicsState(),PDFLib.concatTransformationMatrix(w,0,0,h,x,y),PDFLib.drawObject(name),PDFLib.popGraphicsState()); }
+/* On-device OCR worker (bundled English and Hindi work offline). */
+async function tessWorker(lang,p){ await needLib("tess");
+  const local=ENV.offline?{workerPath:absUrl("lib/npm/tesseract.js@5.1.1/dist/worker.min.js"),corePath:absUrl("lib/npm/tesseract.js-core@5.1.1/"),...(/^(eng|hin|eng\+hin)$/.test(lang)?{langPath:absUrl("lib/lang")}:{})}:{};
+  return Promise.race([Tesseract.createWorker(lang,1,{...local,logger:m=>{ try{ if(p&&m&&m.status&&typeof m.progress==="number") p("Preparing OCR: "+m.status,m.progress); }catch(e){} }}),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),90000))]); }
+const tessLines=(data,W,H)=>(data.lines||[]).map(l=>({t:(l.text||"").trim(),x:l.bbox.x0/W,y:l.bbox.y0/H,w:(l.bbox.x1-l.bbox.x0)/W,h:(l.bbox.y1-l.bbox.y0)/H})).filter(l=>l.t);
+/* Invisible, searchable text. Line boxes are fractions of the page (x, y from top-left). Returns lines it had to skip (non-Latin). */
+function hiddenLines(pg,font,lines,w,h){ let skipped=0;
+  for(const l of lines){ if(l.x==null) continue; if(!canEncode(font,l.t)){ skipped++; continue; }
+    let size=Math.max(3,l.h*h*0.85); const nat=font.widthOfTextAtSize(l.t,size); if(nat>0&&l.w>0) size=Math.max(2,Math.min(size*1.6,size*l.w*w/nat));
+    pg.drawText(l.t,{x:l.x*w,y:h-(l.y+l.h)*h+l.h*h*0.22,size,font,opacity:0}); }
+  return skipped; }
+
+/* ---------- 1.5: smart compression (keeps text and vectors untouched) ---------- */
+function shrinkCanvas(c,max){ const k=Math.min(1,max/Math.max(c.width,c.height)); if(k>=1) return c;
+  const tw=Math.max(1,Math.round(c.width*k)), th=Math.max(1,Math.round(c.height*k)); let cur=c, w=c.width, h=c.height;
+  const step=(nw,nh)=>{ const n=document.createElement("canvas"); n.width=nw; n.height=nh; const x=n.getContext("2d"); x.imageSmoothingEnabled=true; x.imageSmoothingQuality="high"; x.drawImage(cur,0,0,nw,nh); cur=n; };
+  while(w/2>tw*1.05){ w=Math.round(w/2); h=Math.round(h/2); step(w,h); } step(tw,th); return cur; }
+async function decodeImg(obj,ctx){
+  const d=obj.dict, W=pdfNum(d.lookup(PN("Width"))), H=pdfNum(d.lookup(PN("Height"))); if(!W||!H||W*H>40e6) return null;
+  if(d.lookup(PN("ImageMask"))||d.lookup(PN("Decode"))) return null;
+  const fr=d.lookup(PN("Filter")), chain=fr instanceof PDFLib.PDFArray?[...Array(fr.size()).keys()].map(i=>fr.lookup(i)):fr?[fr]:[];
+  const TXT=[PN("ASCII85Decode"),PN("ASCIIHexDecode"),PN("A85"),PN("AHx")], LOSSLESS=[...TXT,PN("FlateDecode"),PN("LZWDecode"),PN("RunLengthDecode"),PN("Fl"),PN("LZW"),PN("RL")];
+  const last=chain[chain.length-1], pre=last===PN("DCTDecode")?chain.slice(0,-1):chain;
+  if(!pre.every(x=>LOSSLESS.includes(x))) return null;
+  let parms=d.lookup(PN("DecodeParms")); if(parms instanceof PDFLib.PDFArray) parms=[...Array(parms.size()).keys()].map(i=>parms.lookup(i)).find(x=>x&&x.lookup);
+  const unwrap=fl=>{ if(!fl.length) return obj.contents; const td=ctx.obj({Filter:fl}); return PDFLib.decodePDFRawStream(PDFLib.PDFRawStream.of(td,obj.contents)).decode(); };
+  const f=last===PN("DCTDecode")?last:null;
+  const cs=d.lookup(PN("ColorSpace")); let nc=0;
+  if(cs===PN("DeviceRGB")) nc=3; else if(cs===PN("DeviceGray")) nc=1;
+  else if(cs instanceof PDFLib.PDFArray&&cs.lookup(0)===PN("ICCBased")){ const icc=cs.lookup(1), N=icc&&icc.dict?pdfNum(icc.dict.lookup(PN("N"))):0; if(N===1||N===3) nc=N; }
+  if(!nc) return null;
+  const c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d");
+  if(f===PN("DCTDecode")){ try{ const bm=await createImageBitmap(new Blob([unwrap(pre)],{type:"image/jpeg"})); x.drawImage(bm,0,0,W,H); bm.close&&bm.close(); return c; }catch(e){ return null; } }
+  if(!f){ if(pdfNum(d.lookup(PN("BitsPerComponent")))!==8) return null;
+    if(parms&&parms.lookup&&(pdfNum(parms.lookup(PN("Predictor")))||1)>1) return null;
+    let raw; try{ raw=unwrap(pre); }catch(e){ return null; } if(raw.length<W*H*nc) return null;
+    const id=x.createImageData(W,H), o=id.data;
+    if(nc===3) for(let s=0,z=0;z<o.length;s+=3,z+=4){ o[z]=raw[s]; o[z+1]=raw[s+1]; o[z+2]=raw[s+2]; o[z+3]=255; }
+    else for(let s=0,z=0;z<o.length;s++,z+=4){ o[z]=o[z+1]=o[z+2]=raw[s]; o[z+3]=255; }
+    x.putImageData(id,0,0); return c; }
+  return null; }
+function pruneUnused(doc){ const ctx=doc.context, T=ctx.trailerInfo; if(T.Encrypt) return 0; const seen=new Set(), st=[T.Root,T.Info];
+  while(st.length){ const o=st.pop(); if(!o) continue;
+    if(o instanceof PDFLib.PDFRef){ if(seen.has(o.tag)) continue; seen.add(o.tag); st.push(ctx.lookup(o)); }
+    else if(o instanceof PDFLib.PDFDict){ for(const [,v] of o.entries()) st.push(v); }
+    else if(o instanceof PDFLib.PDFArray){ for(let i=0;i<o.size();i++) st.push(o.get(i)); }
+    else if(o.dict instanceof PDFLib.PDFDict) st.push(o.dict); }
+  let n=0; for(const [ref] of ctx.enumerateIndirectObjects()) if(!seen.has(ref.tag)){ ctx.delete(ref); n++; } return n; }
+const DROP_KEYS=["Filter","DecodeParms","Length","Width","Height","ColorSpace","BitsPerComponent","DL"];
+async function smartCompress(buf,L,p,cache){ const doc=await loadLib(buf), ctx=doc.context, drop=new Set(DROP_KEYS.map(PN)), masks=new Set();
+  const objs=ctx.enumerateIndirectObjects();
+  for(const [,o] of objs){ const d=o&&o.dict; if(d instanceof PDFLib.PDFDict){ const sm=d.get(PN("SMask")); if(sm instanceof PDFLib.PDFRef) masks.add(sm.tag); } }
+  const imgs=objs.filter(([ref,o])=>o instanceof PDFLib.PDFRawStream&&o.dict.lookup(PN("Subtype"))===PN("Image")&&!masks.has(ref.tag));
+  let k=0, shrunk=0;
+  for(const [ref,o] of imgs){ k++; if(p) p(`Optimizing image ${k} of ${imgs.length}`,k/imgs.length);
+    const d=o.dict, W=pdfNum(d.lookup(PN("Width"))), H=pdfNum(d.lookup(PN("Height"))); if(!W||!H||W*H<16384) continue;
+    let c=cache.get(ref.tag); if(c===undefined){ c=await decodeImg(o,ctx); cache.set(ref.tag,c); } if(!c) continue;
+    const s=shrinkCanvas(c,L.max), jb=await canvasBytes(s,"image/jpeg",L.q); if(jb.length>=o.contents.length) continue;
+    const nd=ctx.obj({}); for(const [kk,vv] of d.entries()) if(!drop.has(kk)) nd.set(kk,vv);
+    nd.set(PN("Filter"),PN("DCTDecode")); nd.set(PN("Width"),ctx.obj(s.width)); nd.set(PN("Height"),ctx.obj(s.height)); nd.set(PN("ColorSpace"),PN("DeviceRGB")); nd.set(PN("BitsPerComponent"),ctx.obj(8));
+    ctx.assign(ref,PDFLib.PDFRawStream.of(nd,jb)); shrunk++; if(k%4===0) await tick(); }
+  for(const [ref,o] of ctx.enumerateIndirectObjects()){ if(!(o instanceof PDFLib.PDFRawStream)||o.dict.get(PN("Filter"))||o.contents.length<512) continue;
+    const fs=ctx.flateStream(o.contents,{}); for(const [kk,vv] of o.dict.entries()) if(kk!==PN("Length")) fs.dict.set(kk,vv); ctx.assign(ref,fs); }
+  pruneUnused(doc);
+  return {bytes:await doc.save({useObjectStreams:true}),imgs:imgs.length,shrunk}; }
+async function rasterCompress(buf,scale,q,p){ const out=await PDFDocument.create();
+  await rasterize(buf,{scale},async(c,w,h,i,n)=>{ if(p) p(`Compressing page ${i} of ${n}`,i/n); await rasterPage(out,c,w,h,q); });
+  return out.save({useObjectStreams:true}); }
+const SMART_LV=[{max:3000,q:.86},{max:2400,q:.8},{max:2000,q:.74},{max:1700,q:.68},{max:1450,q:.62},{max:1250,q:.56},{max:1050,q:.5},{max:900,q:.45},{max:760,q:.4},{max:640,q:.35},{max:520,q:.3}];
+const RAST_LV=[[1.5,.7],[1.3,.6],[1.15,.52],[1,.45],[.9,.38],[.78,.32],[.66,.27],[.55,.22],[.46,.2]];
+
+/* ---------- 1.5: PDF to Word with layout (fonts, bold, italics, tables, columns, images) ---------- */
+const WORD_FONTS=Object.fromEntries(["Times New Roman","Arial","Arial Narrow","Arial Black","Calibri","Calibri Light","Cambria","Candara","Consolas","Constantia","Corbel","Courier New","Georgia","Garamond","Book Antiqua","Bookman Old Style","Century Gothic","Century Schoolbook","Comic Sans MS","Franklin Gothic Medium","Gill Sans MT","Impact","Lucida Console","Lucida Sans Unicode","Palatino Linotype","Segoe UI","Tahoma","Trebuchet MS","Verdana","Aptos","Roboto","Open Sans","Lato","Montserrat","Poppins","Noto Sans","Noto Serif","Noto Sans Devanagari","Mangal","Nirmala UI","DejaVu Sans","DejaVu Serif","DejaVu Sans Mono","Liberation Sans","Liberation Serif","Source Sans Pro","Helvetica Neue","Symbol","Wingdings"].map(n=>[n.toLowerCase().replace(/[^a-z0-9]/g,""),n]));
+function fontInfo(pg,name,styles){ let f=null; try{ if(pg.commonObjs.has(name)) f=pg.commonObjs.get(name); }catch(e){}
+  const raw=String((f&&f.name)||"").replace(/^[A-Z]{6}\+/,""), fam=((styles&&styles[name]&&styles[name].fontFamily)||"")+" "+raw;
+  const bold=!!(f&&(f.bold||f.black))||/bold|black|heavy|semibold|demi/i.test(raw), italic=!!(f&&f.italic)||/italic|oblique/i.test(raw);
+  const mono=!!(f&&f.isMonospace)||/courier|mono|consol/i.test(fam), serif=!mono&&(!!(f&&f.isSerifFont)||/times|serif|georgia|garamond|cambria|minion|book|roman|palat/i.test(fam)&&!/sans/i.test(fam));
+  const fam0=raw.split(/[-,]/)[0].replace(/(PS)?MT$|PS$/,""), key=fam0.toLowerCase().replace(/[^a-z0-9]/g,"");
+  let face=WORD_FONTS[key]||(/^(times|timesroman)$/.test(key)?"Times New Roman":/^helvetica/.test(key)?"Arial":/^courier$/.test(key)?"Courier New":"");
+  if(!face&&fam0.length>=3&&!/^(F\d+|T\d|TT\d|C\d|Font\d)/i.test(fam0)) face=fam0;
+  if(!face) face=mono?"Courier New":serif?"Times New Roman":"Calibri";
+  return {bold,italic,mono,serif,face,std:(mono?"Courier":serif?"Times":"Helvetica")}; }
+function stdFontKey(fi){ const b=fi.bold, i=fi.italic;
+  if(fi.std==="Times") return b&&i?"TimesRomanBoldItalic":b?"TimesRomanBold":i?"TimesRomanItalic":"TimesRoman";
+  if(fi.std==="Courier") return b&&i?"CourierBoldOblique":b?"CourierBold":i?"CourierOblique":"Courier";
+  return b&&i?"HelveticaBoldOblique":b?"HelveticaBold":i?"HelveticaOblique":"Helvetica"; }
+function imgDataCanvas(img){ const c=document.createElement("canvas"); c.width=img.width; c.height=img.height; const ctx=c.getContext("2d");
+  if(img.bitmap){ ctx.drawImage(img.bitmap,0,0); return c; } if(!img.data) return null;
+  const id=ctx.createImageData(img.width,img.height), d=id.data, s=img.data;
+  if(img.kind===3) d.set(s.subarray(0,d.length));
+  else if(img.kind===2){ for(let a=0,z=0;z<d.length;a+=3,z+=4){ d[z]=s[a]; d[z+1]=s[a+1]; d[z+2]=s[a+2]; d[z+3]=255; } }
+  else if(img.kind===1){ const rb=(img.width+7)>>3; for(let y=0;y<img.height;y++) for(let x=0;x<img.width;x++){ const bit=(s[y*rb+(x>>3)]>>(7-(x&7)))&1, z=(y*img.width+x)*4, v=bit?255:0; d[z]=d[z+1]=d[z+2]=v; d[z+3]=255; } }
+  else return null; ctx.putImageData(id,0,0); return c; }
+const mulM=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+async function pageImages(pg,ops,v1){ const OPS=pdfjsLib.OPS, out=[]; let m=[1,0,0,1,0,0]; const stack=[];
+  for(let k=0;k<ops.fnArray.length;k++){ const fn=ops.fnArray[k], a=ops.argsArray[k];
+    if(fn===OPS.save) stack.push(m.slice()); else if(fn===OPS.restore) m=stack.pop()||[1,0,0,1,0,0];
+    else if(fn===OPS.transform) m=mulM(m,a);
+    else if(fn===OPS.paintImageXObject||fn===OPS.paintInlineImageXObject){
+      const T=mulM(v1.transform,m), xs=[T[4],T[4]+T[0],T[4]+T[2],T[4]+T[0]+T[2]], ys=[T[5],T[5]+T[1],T[5]+T[3],T[5]+T[1]+T[3]];
+      const box={x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)};
+      if(box.w<24||box.h<24||box.w*box.h>v1.width*v1.height*.92) continue;
+      let img=null; if(fn===OPS.paintInlineImageXObject) img=a[0];
+      else { const name=a[0], store=String(name).startsWith("g_")?pg.commonObjs:pg.objs; img=await new Promise(r=>{ let done=false; try{ store.get(name,d=>{ done=true; r(d); }); }catch(e){ r(null); } setTimeout(()=>{ if(!done) r(null); },3000); }); }
+      const c=img&&imgDataCanvas(img); if(!c) continue;
+      const k2=document.createElement("canvas"); k2.width=c.width; k2.height=c.height; const x2=k2.getContext("2d"); x2.fillStyle="#fff"; x2.fillRect(0,0,c.width,c.height); x2.drawImage(c,0,0);
+      const sm=shrinkCanvas(k2,1800); out.push({...box,bytes:await canvasBytes(sm,"image/jpeg",.9),pw:sm.width,ph:sm.height}); } }
+  return out; }
+async function layoutPages(buf,p){ const doc=await openPdfjs(buf), pages=[];
+  try{ for(let i=1;i<=doc.numPages;i++){ if(p) p(`Reading page ${i} of ${doc.numPages}`,i/doc.numPages*.8);
+      const pg=await doc.getPage(i), v1=pg.getViewport({scale:1}), ops=await pg.getOperatorList(), tc=await pg.getTextContent(), items=[];
+      for(const t of tc.items){ if(!t.str||!t.str.trim()) continue; const tx=pdfjsLib.Util.transform(v1.transform,t.transform), h=Math.hypot(tx[2],tx[3])||10;
+        items.push({x:tx[4],y:tx[5],w:t.width,h,s:t.str,f:fontInfo(pg,t.fontName,tc.styles)}); }
+      pages.push({w:v1.width,h:v1.height,items,imgs:await pageImages(pg,ops,v1)}); pg.cleanup(); if(i%3===0) await tick(); } }
+  finally{ await doc.destroy(); }
+  return pages; }
+/* group items into rows (y = baseline, top-left origin) */
+function rowsOf(items){ const rows=[]; const its=items.slice().sort((a,b)=>a.y-b.y||a.x-b.x);
+  for(const t of its){ let r=null; for(let k=rows.length-1;k>=Math.max(0,rows.length-4);k--){ if(Math.abs(rows[k].y-t.y)<Math.max(2,Math.min(rows[k].h,t.h)*.45)){ r=rows[k]; break; } }
+    if(!r){ r={y:t.y,h:t.h,items:[]}; rows.push(r); } r.items.push(t); r.h=Math.max(r.h,t.h); }
+  rows.forEach(r=>{ r.items.sort((a,b)=>a.x-b.x); r.x0=r.items[0].x; r.x1=Math.max(...r.items.map(t=>t.x+t.w)); }); return rows; }
+function splitColumns(pgL){ const W=pgL.w, its=pgL.items; if(its.length<40) return [its];
+  const bins=new Uint16Array(100); its.forEach(t=>{ const a=Math.max(0,Math.floor(t.x/W*100)), b=Math.min(99,Math.floor((t.x+t.w)/W*100)); for(let k=a;k<=b;k++) bins[k]++; });
+  let best=-1, bv=1e9; for(let k=35;k<=65;k++) if(bins[k]<bv){ bv=bins[k]; best=k; }
+  const peak=Math.max(...bins); if(bv>peak*.04) return [its];
+  const cut=(best+.5)/100*W, L=its.filter(t=>t.x+t.w/2<cut), R=its.filter(t=>t.x+t.w/2>=cut);
+  if(L.length<its.length*.25||R.length<its.length*.25) return [its];
+  const wide=its.filter(t=>t.x<cut-8&&t.x+t.w>cut+8); if(wide.length>its.length*.08) return [its]; return [L,R]; }
+function runsOf(row){ const runs=[]; let end=null;
+  for(const it of row.items){ let s=it.s; if(end!==null){ const gap=it.x-end; if(gap>row.h*.18&&!s.startsWith(" ")&&runs.length&&!runs[runs.length-1].t.endsWith(" ")) s=" "+s; }
+    const last=runs[runs.length-1], st={b:it.f.bold,i:it.f.italic,face:it.f.face,sz:Math.round(it.h*2)};
+    if(last&&last.b===st.b&&last.i===st.i&&last.face===st.face&&Math.abs(last.sz-st.sz)<=1) last.t+=s; else runs.push({...st,t:s}); end=it.x+it.w; }
+  runs.forEach(r=>r.t=r.t.replace(/\s+/g," ")); return runs.filter(r=>r.t); }
+function cellsOf(row){ const cells=[]; let cur=null,end=null; for(const it of row.items){ if(cur&&it.x-end<=row.h*1.1){ cur.items.push(it); cur.x1=it.x+it.w; } else { cur={x:it.x,x1:it.x+it.w,items:[it]}; cells.push(cur); } end=it.x+it.w; } return cells; }
+function colBlocks(items,W,imgs,cx){ const rows=rowsOf(items); if(!rows.length&&!imgs.length) return [];
+  const hs=rows.map(r=>r.h).sort((a,b)=>a-b), med=hs[Math.floor(hs.length/2)]||10, left=Math.min(...rows.map(r=>r.x0)), right=Math.max(...rows.map(r=>r.x1)), cw=right-left;
+  const cells=rows.map(cellsOf), out=[]; let i=0;
+  const isTab=k=>cells[k]&&cells[k].length>=2&&rows[k].h<med*1.5;
+  while(i<rows.length){
+    if(isTab(i)){ let j=i; while(j+1<rows.length&&isTab(j+1)&&rows[j+1].y-rows[j].y<rows[j].h*3) j++;
+      if(j-i>=1){ const grp=cells.slice(i,j+1), xs=[...new Set(grp.flat().map(c=>Math.round(c.x)))].sort((a,b)=>a-b), anchors=[];
+        xs.forEach(x=>{ if(!anchors.length||x-anchors[anchors.length-1]>med*1.5) anchors.push(x); });
+        const multi=grp.filter(g=>g.length>=2).length; if(anchors.length>=2&&anchors.length<=12&&multi>=2){
+          const trs=grp.map(g=>{ const r=new Array(anchors.length).fill(null); g.forEach(c=>{ let k=0; while(k+1<anchors.length&&anchors[k+1]<=c.x+med) k++; while(r[k]&&k<anchors.length-1) k++; r[k]={runs:runsOf({items:c.items,h:med})}; }); return r; });
+          out.push({k:"table",rows:trs,y:rows[i].y-rows[i].h}); i=j+1; continue; } } }
+    const r=rows[i], runs=runsOf(r), t=runs.map(x=>x.t).join("").trim(); if(!t){ i++; continue; }
+    const lvl=r.h>med*1.75?1:r.h>med*1.28?2:0, mid=(r.x0+r.x1)/2, ctr=cx==null?(left+right)/2:cx, center=Math.abs(mid-ctr)<Math.max(6,cw*.05)&&(r.x1-r.x0)<cw*.8&&r.x0-left>cw*.08;
+    const bullet=/^([•▪●◦\-–·]|\d{1,3}[.)])\s/.test(t), prev=out[out.length-1];
+    const cont=prev&&prev.k==="p"&&!lvl&&!bullet&&!center&&!prev.center&&r.y-prev.lastY<=r.h*1.9&&Math.abs(prev.sz-r.h)<med*.25&&Math.abs(r.x0-prev.x0)<med*3;
+    if(cont){ const pl=prev.runs[prev.runs.length-1]; if(pl&&pl.t.endsWith("-")&&/^[a-z]/.test(t)) pl.t=pl.t.slice(0,-1); else runs[0].t=" "+runs[0].t.replace(/^ /,""); prev.runs.push(...runs); prev.lastY=r.y; }
+    else out.push({k:lvl?"h"+lvl:bullet?"li":"p",runs,center,x0:r.x0,sz:r.h,lastY:r.y,y:r.y-r.h,indent:Math.max(0,r.x0-left)});
+    i++; }
+  imgs.forEach(im=>out.push({k:"img",...im,y:im.y}));
+  out.sort((a,b)=>a.y-b.y); return out; }
+async function makeDocx2(pages,opt){ opt=opt||{}; const z=new JSZip(), media=[], rels=[];
+  const run=r=>{ const pr=`<w:rFonts w:ascii="${xmlEsc(r.face)}" w:hAnsi="${xmlEsc(r.face)}" w:cs="${xmlEsc(r.face)}"/>${r.b?"<w:b/>":""}${r.i?"<w:i/>":""}<w:sz w:val="${Math.max(8,Math.min(144,r.sz))}"/><w:szCs w:val="${Math.max(8,Math.min(144,r.sz))}"/>`; return `<w:r><w:rPr>${pr}</w:rPr><w:t xml:space="preserve">${xmlEsc(r.t)}</w:t></w:r>`; };
+  const para=(b,extra)=>`<w:p><w:pPr>${b.k==="h1"?'<w:outlineLvl w:val="0"/>':b.k==="h2"?'<w:outlineLvl w:val="1"/>':""}${extra||""}<w:spacing w:before="${b.k==="h1"?200:b.k==="h2"?140:0}" w:after="${b.k==="li"?40:120}"/>${b.center?'<w:jc w:val="center"/>':""}${b.k==="li"?'<w:ind w:left="360" w:hanging="240"/>':b.indent>18&&!b.center?`<w:ind w:left="${Math.round(Math.min(b.indent,200)*20)}"/>`:""}</w:pPr>${b.runs.map(run).join("")}</w:p>`;
+  let body="", fw=595, fh=842, nImg=0;
+  const textW=pg=>Math.max(200,pg.w-2*56.7);
+  const sect=(pg,last)=>`<w:sectPr>${last||opt.br===false?"":""}<w:type w:val="${opt.br===false?"continuous":"nextPage"}"/><w:pgSz w:w="${Math.round(pg.w*20)}" w:h="${Math.round(pg.h*20)}"${pg.w>pg.h?' w:orient="landscape"':""}/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/>${pg.cols.length>1?'<w:cols w:num="2" w:space="425"/>':""}</w:sectPr>`;
+  let finalSect="";
+  pages.forEach((pg,pi)=>{ if(pi===0){ fw=pg.w; fh=pg.h; }
+    pg.cols.forEach(col=>{ for(const b of col){
+      if(b.k==="img"){ nImg++; const id="rIdImg"+nImg, name=`image${nImg}.jpg`; media.push([name,b.bytes]); rels.push(`<Relationship Id="${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${name}"/>`);
+        let w=b.w, h=b.h; const mw=textW(pg); if(w>mw){ h*=mw/w; w=mw; } const cx=Math.round(w*12700), cy=Math.round(h*12700);
+        body+=`<w:p><w:pPr><w:spacing w:after="120"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${nImg}" name="Picture ${nImg}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${nImg}" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`; continue; }
+      if(b.k==="table"){ const n=b.rows[0].length;
+        body+=`<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${["top","left","bottom","right","insideH","insideV"].map(s=>`<w:${s} w:val="single" w:sz="4" w:space="0" w:color="A0A7B4"/>`).join("")}</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${"<w:gridCol/>".repeat(n)}</w:tblGrid>`+
+          b.rows.map(r=>`<w:tr>${r.map(c=>`<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/></w:tcPr><w:p><w:pPr><w:spacing w:after="0"/></w:pPr>${c?c.runs.map(run).join(""):""}</w:p></w:tc>`).join("")}</w:tr>`).join("")+`</w:tbl><w:p/>`; continue; }
+      body+=para(b); }
+      if(pg.cols.length>1&&col!==pg.cols[pg.cols.length-1]) body+=`<w:p><w:r><w:br w:type="column"/></w:r></w:p>`; });
+    if(pi<pages.length-1) body+=`<w:p><w:pPr>${sect(pg)}</w:pPr></w:p>`; else finalSect=sect(pg,true); });
+  z.file("[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`);
+  z.file("_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`);
+  z.file("word/_rels/document.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels.join("")}</Relationships>`);
+  media.forEach(([n,b])=>z.file("word/media/"+n,b));
+  z.file("word/document.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}${finalSect}</w:body></w:document>`);
+  return {blob:await z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}),images:nImg}; }
+
+/* ---------- 1.5: colours under an edited line ---------- */
+function sampleColors(canvas,box,k){ try{ const x0=Math.max(0,Math.floor(box.x*k)), y0=Math.max(0,Math.floor(box.y*k)), w=Math.max(1,Math.min(canvas.width-x0,Math.ceil(box.w*k))), h=Math.max(1,Math.min(canvas.height-y0,Math.ceil(box.h*k)));
+  const d=canvas.getContext("2d").getImageData(x0,y0,w,h).data, px=[]; for(let i=0;i<d.length;i+=4) px.push([d[i],d[i+1],d[i+2],d[i]*.3+d[i+1]*.59+d[i+2]*.11]);
+  px.sort((a,b)=>a[3]-b[3]); const bgS=px.slice(Math.floor(px.length*.6)), lo=px[0][3], hi=bgS.length?bgS[Math.floor(bgS.length/2)][3]:255;
+  const ink=px.slice(0,Math.max(3,Math.floor(px.filter(p=>p[3]<=lo+(hi-lo)*.5).length*.3))), avg=a=>a.length?[0,1,2].map(j=>Math.round(a.reduce((s,p)=>s+p[j],0)/a.length)):[0,0,0];
+  const hex=c=>"#"+c.map(v=>v.toString(16).padStart(2,"0")).join(""); return {ink:hi-lo>40?hex(avg(ink)):"#000000",bg:hex(avg(bgS))}; }catch(e){ return {ink:"#000000",bg:"#ffffff"}; } }
+
+/* ---------- 1.5: take the original words out of the page when a line is edited ----------
+   Reads the page's drawing instructions, finds the text drawn inside the edited box, and swaps it for an empty gap of exactly
+   the same width, so nothing else on the line moves. Anything it can't measure is left alone (the white patch still covers it). */
+function pdfTokens(b){ const T=[], n=b.length, WS=c=>c===32||c===10||c===13||c===9||c===12||c===0, DL=c=>c===40||c===41||c===60||c===62||c===91||c===93||c===123||c===125||c===47||c===37;
+  let i=0; while(i<n){ const c=b[i]; if(WS(c)){ i++; continue; }
+    if(c===37){ while(i<n&&b[i]!==10&&b[i]!==13) i++; continue; }
+    const s=i;
+    if(c===40){ let d=1, out=[]; i++; while(i<n&&d>0){ let x=b[i++]; if(x===92){ const y=b[i++]; if(y===110) out.push(10); else if(y===114) out.push(13); else if(y===116) out.push(9); else if(y===98) out.push(8); else if(y===102) out.push(12);
+          else if(y>=48&&y<=55){ let v=y-48, k=0; while(k<2&&b[i]>=48&&b[i]<=55){ v=v*8+b[i++]-48; k++; } out.push(v&255); } else if(y===13){ if(b[i]===10) i++; } else if(y!==10) out.push(y); continue; }
+        if(x===40) d++; else if(x===41){ d--; if(!d) break; } out.push(x); } T.push({t:"str",v:Uint8Array.from(out),s,e:i}); continue; }
+    if(c===60&&b[i+1]===60){ T.push({t:"<<",s,e:i+2}); i+=2; continue; } if(c===62&&b[i+1]===62){ T.push({t:">>",s,e:i+2}); i+=2; continue; }
+    if(c===60){ i++; let h=""; while(i<n&&b[i]!==62){ if(!WS(b[i])) h+=String.fromCharCode(b[i]); i++; } i++; if(h.length%2) h+="0"; const v=new Uint8Array(h.length/2); for(let k=0;k<v.length;k++) v[k]=parseInt(h.substr(k*2,2),16); T.push({t:"str",v,s,e:i}); continue; }
+    if(c===91||c===93){ T.push({t:c===91?"[":"]",s,e:i+1}); i++; continue; } if(c===123||c===125){ i++; continue; }
+    if(c===47){ i++; while(i<n&&!WS(b[i])&&!DL(b[i])) i++; T.push({t:"name",v:String.fromCharCode(...b.subarray(s+1,i)),s,e:i}); continue; }
+    while(i<n&&!WS(b[i])&&!DL(b[i])) i++; const w=String.fromCharCode(...b.subarray(s,i));
+    if(/^[+-]?(\d+\.?\d*|\.\d+)$/.test(w)){ T.push({t:"num",v:parseFloat(w),s,e:i}); continue; }
+    if(w==="BI"){ while(i<n&&!(b[i]===73&&b[i+1]===68&&WS(b[i+2]||32))) i++; i+=3; while(i<n&&!(WS(b[i-1])&&b[i]===69&&b[i+1]===73&&(i+2>=n||WS(b[i+2])))) i++; i+=2; T.push({t:"op",v:"BI",s,e:i}); continue; }
+    T.push({t:"op",v:w,s,e:i}); }
+  return T; }
+const mm=(a,b)=>[a[0]*b[0]+a[1]*b[2],a[0]*b[1]+a[1]*b[3],a[2]*b[0]+a[3]*b[2],a[2]*b[1]+a[3]*b[3],a[4]*b[0]+a[5]*b[2]+b[4],a[4]*b[1]+a[5]*b[3]+b[5]];
+function fontMetrics(fd){ const L=PDFLib; if(!fd||!fd.lookup) return null; const st=fd.lookup(PN("Subtype")), base=fd.lookup(PN("BaseFont")), bn=base?base.decodeText?base.decodeText():String(base).replace(/^\//,""):"";
+  if(st===PN("Type0")){ const enc=fd.lookup(PN("Encoding")); if(enc!==PN("Identity-H")) return null; const ds=fd.lookup(PN("DescendantFonts")), df=ds&&ds.lookup(0); if(!df) return null;
+    const dw=pdfNum(df.lookup(PN("DW")))||1000, W=df.lookup(PN("W")), map=new Map();
+    if(W) for(let k=0;k<W.size();){ const a=pdfNum(W.lookup(k)), nx=W.lookup(k+1); if(nx instanceof L.PDFArray){ for(let j=0;j<nx.size();j++) map.set(a+j,pdfNum(nx.lookup(j))); k+=2; } else { const bb=pdfNum(nx), w=pdfNum(W.lookup(k+2)); for(let c=a;c<=bb;c++) map.set(c,w); k+=3; } }
+    return {two:true,w:c=>map.has(c)?map.get(c):dw}; }
+  const ws=fd.lookup(PN("Widths")), fc=pdfNum(fd.lookup(PN("FirstChar")))||0;
+  if(ws){ const arr=[...Array(ws.size()).keys()].map(k=>pdfNum(ws.lookup(k))), fdsc=fd.lookup(PN("FontDescriptor")), miss=fdsc&&pdfNum(fdsc.lookup(PN("MissingWidth")))||0; return {two:false,w:c=>{ const v=arr[c-fc]; return v==null?miss:v; }}; }
+  const name=bn.replace(/^[A-Z]{6}\+/,""); if(!L.isStandardFont||!Object.values(L.StandardFonts).includes(name)) return null;
+  try{ const e=L.StandardFontEmbedder.for(name), toName={}; for(const [,m] of Object.entries(e.encoding.unicodeMappings)) toName[m[0]]=m[1]; return {two:false,w:c=>toName[c]?e.font.getWidthOfGlyph(toName[c])||0:0}; }catch(e){ return null; } }
+function stripTextIn(doc,page,boxes){ const L=PDFLib, ctx=doc.context; let cont=page.node.Contents(); if(!cont) return null;
+  const parts=cont instanceof L.PDFArray?[...Array(cont.size()).keys()].map(k=>cont.lookup(k)):[cont]; const chunks=[];
+  for(const st of parts){ try{ chunks.push(st instanceof L.PDFRawStream?L.decodePDFRawStream(st).decode():st.getContents?st.getContents():null); }catch(e){ return null; } if(!chunks[chunks.length-1]) return null; }
+  let len=0; chunks.forEach(c=>len+=c.length+1); const b=new Uint8Array(len); let o=0; chunks.forEach(c=>{ b.set(c,o); o+=c.length; b[o++]=10; });
+  const res=page.node.Resources(), fonts=res&&res.lookup(PN("Font")), fcache={}, T=pdfTokens(b), edits=[], hit=boxes.map(()=>({removed:0,unknown:0}));
+  let blind=0, ctm=[1,0,0,1,0,0], cstack=[], tm=null, tlm=null, Tfs=0, Th=1, Tc=0, Tw=0, TL=0, Trise=0, fm=null, args=[], arr=null;
+  const inBox=(x,y)=>boxes.findIndex(bx=>x>=bx.x0-1.5&&x<=bx.x1+1.5&&y>=bx.y0-1&&y<=bx.y1+1);
+  const td=(x,y)=>{ tlm=mm([1,0,0,1,x,y],tlm); tm=tlm.slice(); };
+  const show=(items,tok0,tokEnd,op,pre)=>{ const M=mm(tm,ctm), sx=M[4]+M[2]*Trise, sy=M[5]+M[3]*Trise; let adv=0, known=!!fm;
+    for(const it of items){ if(typeof it==="number"){ adv+=-it/1000*Tfs*Th; continue; } if(!fm) break; const v=it;
+      if(fm.two){ for(let k=0;k+1<v.length;k+=2) adv+=(fm.w(v[k]<<8|v[k+1])/1000*Tfs+Tc)*Th; } else for(let k=0;k<v.length;k++) adv+=(fm.w(v[k])/1000*Tfs+Tc+(v[k]===32?Tw:0))*Th; }
+    const M2=mm(mm([1,0,0,1,adv,0],tm),ctm), ex=M2[4]+M2[2]*Trise, ey=M2[5]+M2[3]*Trise, flat=Math.abs(M[1])<Math.abs(M[0])*.05, ia=inBox(sx,sy), ib=inBox(ex,ey);
+    if(ia>=0||ib>=0){ const k=ia>=0?ia:ib; if(known&&flat&&ia>=0&&ia===ib&&Tfs*Th){ edits.push({s:tok0,e:tokEnd,txt:`${pre||""}[${(-adv/(Tfs*Th)*1000).toFixed(3)}] TJ`}); hit[k].removed++; } else hit[k].unknown++; }
+    tm=mm([1,0,0,1,known?adv:0,0],tm); if(!known) tm=null; };
+  for(let k=0;k<T.length;k++){ const t=T[k];
+    if(t.t==="["){ arr=[]; arr.s=t.s; continue; } if(t.t==="]"){ if(arr){ args.push({v:arr,s:arr.s}); arr=null; } continue; }
+    if(t.t!=="op"){ if(arr){ if(t.t==="num"||t.t==="str") arr.push(t.v); } else args.push(t); continue; }
+    const A=args, a=i=>A[i]&&A[i].v, s0=A.length?A[0].s:t.s; args=[];
+    switch(t.v){
+      case "q": cstack.push(ctm.slice()); break; case "Q": ctm=cstack.pop()||[1,0,0,1,0,0]; break;
+      case "cm": if(A.length===6) ctm=mm(A.map(x=>x.v),ctm); break;
+      case "BT": tm=[1,0,0,1,0,0]; tlm=[1,0,0,1,0,0]; break; case "ET": tm=tlm=null; break;
+      case "Tf": { const nm=a(0); Tfs=a(1)||0; if(!(nm in fcache)) fcache[nm]=fonts?fontMetrics(fonts.lookup(PN(nm))):null; fm=fcache[nm]; break; }
+      case "Tz": Th=(a(0)||100)/100; break; case "Tc": Tc=a(0)||0; break; case "Tw": Tw=a(0)||0; break; case "TL": TL=a(0)||0; break; case "Ts": Trise=a(0)||0; break;
+      case "Td": if(tlm) td(a(0),a(1)); break; case "TD": if(tlm){ TL=-a(1); td(a(0),a(1)); } break;
+      case "Tm": if(A.length===6){ tlm=A.map(x=>x.v); tm=tlm.slice(); } break; case "T*": if(tlm) td(0,-TL); break;
+      case "Tj": if(tm) show([a(0)],s0,t.e,"Tj"); else blind++; break;
+      case "TJ": if(tm) show(a(0)||[],s0,t.e,"TJ"); else blind++; break;
+      case "'": if(tlm){ td(0,-TL); show([a(0)],s0,t.e,"'","T* "); } break;
+      case "\"": if(tlm){ Tw=a(0)||0; Tc=a(1)||0; td(0,-TL); show([a(2)],s0,t.e,"\"",`${Tw} Tw ${Tc} Tc T* `); } break; } }
+  hit.blind=blind; if(!edits.length) return hit;
+  edits.sort((x,y)=>x.s-y.s); const enc=new TextEncoder(), out=[]; let last=0; for(const e of edits){ out.push(b.subarray(last,e.s),enc.encode(e.txt)); last=e.e; } out.push(b.subarray(last));
+  let tot=0; out.forEach(x=>tot+=x.length); const nb=new Uint8Array(tot); let p=0; out.forEach(x=>{ nb.set(x,p); p+=x.length; });
+  page.node.set(PN("Contents"),ctx.register(ctx.flateStream(nb))); return hit; }
+
+/*UP15-JS-END*/
+/*UP16-JS*/
+/* ---------- 1.6: PDF/A-2b (archive format for courts, tax and government portals) ---------- */
+const SRGB_ICC="AAAJ3GxjbXMCEAAAbW50clJHQiBYWVogB+oAAQABAAAAAAAAYWNzcEFQUEwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPbWAAEAAAAA0y0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJZGVzYwAAAPAAAABsY3BydAAAAVwAAAAhd3RwdAAAAYAAAAAUclhZWgAAAZQAAAAUZ1hZWgAAAagAAAAUYlhZWgAAAbwAAAAUclRSQwAAAdAAAAgMZ1RSQwAAAdAAAAgMYlRSQwAAAdAAAAgMZGVzYwAAAAAAAAASc1JHQiBJRUM2MTk2Ni0yLjEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdGV4dAAAAABObyBjb3B5cmlnaHQsIHVzZSBmcmVlbHkAAAAAWFlaIAAAAAAAAPbWAAEAAAAA0y1YWVogAAAAAAAAb6MAADj2AAADkVhZWiAAAAAAAABilAAAt4UAABjcWFlaIAAAAAAAACShAAAPhQAAttRjdXJ2AAAAAAAABAAAAAAFAAoADwAUABkAHgAjACgALQAyADcAOwBAAEUASgBPAFQAWQBeAGMAaABtAHIAdwB8AIEAhgCLAJAAlQCaAJ8ApACpAK4AsgC3ALwAwQDGAMsA0ADVANsA4ADlAOsA8AD2APsBAQEHAQ0BEwEZAR8BJQErATIBOAE+AUUBTAFSAVkBYAFnAW4BdQF8AYMBiwGSAZoBoQGpAbEBuQHBAckB0QHZAeEB6QHyAfoCAwIMAhQCHQImAi8COAJBAksCVAJdAmcCcQJ6AoQCjgKYAqICrAK2AsECywLVAuAC6wL1AwADCwMWAyEDLQM4A0MDTwNaA2YDcgN+A4oDlgOiA64DugPHA9MD4APsA/kEBgQTBCAELQQ7BEgEVQRjBHEEfgSMBJoEqAS2BMQE0wThBPAE/gUNBRwFKwU6BUkFWAVnBXcFhgWWBaYFtQXFBdUF5QX2BgYGFgYnBjcGSAZZBmoGewaMBp0GrwbABtEG4wb1BwcHGQcrBz0HTwdhB3QHhgeZB6wHvwfSB+UH+AgLCB8IMghGCFoIbgiCCJYIqgi+CNII5wj7CRAJJQk6CU8JZAl5CY8JpAm6Cc8J5Qn7ChEKJwo9ClQKagqBCpgKrgrFCtwK8wsLCyILOQtRC2kLgAuYC7ALyAvhC/kMEgwqDEMMXAx1DI4MpwzADNkM8w0NDSYNQA1aDXQNjg2pDcMN3g34DhMOLg5JDmQOfw6bDrYO0g7uDwkPJQ9BD14Peg+WD7MPzw/sEAkQJhBDEGEQfhCbELkQ1xD1ERMRMRFPEW0RjBGqEckR6BIHEiYSRRJkEoQSoxLDEuMTAxMjE0MTYxODE6QTxRPlFAYUJxRJFGoUixStFM4U8BUSFTQVVhV4FZsVvRXgFgMWJhZJFmwWjxayFtYW+hcdF0EXZReJF64X0hf3GBsYQBhlGIoYrxjVGPoZIBlFGWsZkRm3Gd0aBBoqGlEadxqeGsUa7BsUGzsbYxuKG7Ib2hwCHCocUhx7HKMczBz1HR4dRx1wHZkdwx3sHhYeQB5qHpQevh7pHxMfPh9pH5Qfvx/qIBUgQSBsIJggxCDwIRwhSCF1IaEhziH7IiciVSKCIq8i3SMKIzgjZiOUI8Ij8CQfJE0kfCSrJNolCSU4JWgllyXHJfcmJyZXJocmtyboJxgnSSd6J6sn3CgNKD8ocSiiKNQpBik4KWspnSnQKgIqNSpoKpsqzysCKzYraSudK9EsBSw5LG4soizXLQwtQS12Last4S4WLkwugi63Lu4vJC9aL5Evxy/+MDUwbDCkMNsxEjFKMYIxujHyMioyYzKbMtQzDTNGM38zuDPxNCs0ZTSeNNg1EzVNNYc1wjX9Njc2cjauNuk3JDdgN5w31zgUOFA4jDjIOQU5Qjl/Obw5+To2OnQ6sjrvOy07azuqO+g8JzxlPKQ84z0iPWE9oT3gPiA+YD6gPuA/IT9hP6I/4kAjQGRApkDnQSlBakGsQe5CMEJyQrVC90M6Q31DwEQDREdEikTORRJFVUWaRd5GIkZnRqtG8Ec1R3tHwEgFSEtIkUjXSR1JY0mpSfBKN0p9SsRLDEtTS5pL4kwqTHJMuk0CTUpNk03cTiVObk63TwBPSU+TT91QJ1BxULtRBlFQUZtR5lIxUnxSx1MTU19TqlP2VEJUj1TbVShVdVXCVg9WXFapVvdXRFeSV+BYL1h9WMtZGllpWbhaB1pWWqZa9VtFW5Vb5Vw1XIZc1l0nXXhdyV4aXmxevV8PX2Ffs2AFYFdgqmD8YU9homH1YklinGLwY0Njl2PrZEBklGTpZT1lkmXnZj1mkmboZz1nk2fpaD9olmjsaUNpmmnxakhqn2r3a09rp2v/bFdsr20IbWBtuW4SbmtuxG8eb3hv0XArcIZw4HE6cZVx8HJLcqZzAXNdc7h0FHRwdMx1KHWFdeF2Pnabdvh3VnezeBF4bnjMeSp5iXnnekZ6pXsEe2N7wnwhfIF84X1BfaF+AX5ifsJ/I3+Ef+WAR4CogQqBa4HNgjCCkoL0g1eDuoQdhICE44VHhauGDoZyhteHO4efiASIaYjOiTOJmYn+imSKyoswi5aL/IxjjMqNMY2Yjf+OZo7OjzaPnpAGkG6Q1pE/kaiSEZJ6kuOTTZO2lCCUipT0lV+VyZY0lp+XCpd1l+CYTJi4mSSZkJn8mmia1ZtCm6+cHJyJnPedZJ3SnkCerp8dn4uf+qBpoNihR6G2oiailqMGo3aj5qRWpMelOKWpphqmi6b9p26n4KhSqMSpN6mpqhyqj6sCq3Wr6axcrNCtRK24ri2uoa8Wr4uwALB1sOqxYLHWskuywrM4s660JbSctRO1irYBtnm28Ldot+C4WbjRuUq5wro7urW7LrunvCG8m70VvY++Cr6Evv+/er/1wHDA7MFnwePCX8Lbw1jD1MRRxM7FS8XIxkbGw8dBx7/IPci8yTrJuco4yrfLNsu2zDXMtc01zbXONs62zzfPuNA50LrRPNG+0j/SwdNE08bUSdTL1U7V0dZV1tjXXNfg2GTY6Nls2fHadtr724DcBdyK3RDdlt4c3qLfKd+v4DbgveFE4cziU+Lb42Pj6+Rz5PzlhOYN5pbnH+ep6DLovOlG6dDqW+rl63Dr++yG7RHtnO4o7rTvQO/M8Fjw5fFy8f/yjPMZ86f0NPTC9VD13vZt9vv3ivgZ+Kj5OPnH+lf65/t3/Af8mP0p/br+S/7c/23//w==";
+const b64u8=s=>{ const b=atob(s), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; };
+/* An invisible, self-contained font (Type 3, empty glyphs with Helvetica widths), so searchable text needs no outside font. */
+function invisibleFont(doc){ const L=PDFLib, ctx=doc.context, e=L.StandardFontEmbedder.for("Helvetica"), nameOf={}, codeOf={};
+  for(const [cp,m] of Object.entries(e.encoding.unicodeMappings)){ nameOf[m[0]]=m[1]; codeOf[+cp]=m[0]; }
+  const procs=ctx.obj({}), byW={}, widths=[], diffs=[]; let cmap="";
+  for(let c=32;c<=255;c++){ const n=nameOf[c], w=n?Math.round(e.font.getWidthOfGlyph(n)||0):0; widths.push(w); if(!n) continue;
+    if(!byW[w]) byW[w]=ctx.register(ctx.stream(`${w} 0 d0`));
+    procs.set(PN(n),byW[w]); diffs.push(c,PN(n)); }
+  const pairs=Object.entries(codeOf).filter(([,c])=>c>=32&&c<=255&&nameOf[c]);
+  for(let i=0;i<pairs.length;i+=100){ const ch=pairs.slice(i,i+100); cmap+=`${ch.length} beginbfchar\n`+ch.map(([cp,c])=>`<${c.toString(16).padStart(2,"0")}> <${(+cp).toString(16).padStart(4,"0")}>`).join("\n")+"\nendbfchar\n"; }
+  const tu=ctx.register(ctx.flateStream(`/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<00> <FF>\nendcodespacerange\n${cmap}endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend`));
+  const ref=ctx.register(ctx.obj({Type:"Font",Subtype:"Type3",FontBBox:[0,-210,1000,930],FontMatrix:[.001,0,0,.001,0,0],CharProcs:procs,Encoding:ctx.obj({Type:"Encoding",Differences:diffs}),FirstChar:32,LastChar:255,Widths:widths,Resources:ctx.obj({}),ToUnicode:tu}));
+  const enc=s=>{ let h=""; for(const ch of s){ const c=codeOf[ch.codePointAt(0)]; if(c==null||c<32||!nameOf[c]) return null; h+=c.toString(16).padStart(2,"0"); } return h; };
+  const width=s=>{ let w=0; for(const ch of s){ const c=codeOf[ch.codePointAt(0)]; w+=widths[c-32]||0; } return w/1000; };
+  return {ref,enc,width}; }
+/* Words of a pdf.js page, positioned in a top-left viewport at scale 1. */
+async function pageWords(pg,v1){ const tc=await pg.getTextContent(), out=[];
+  for(const t of tc.items){ if(!t.str||!t.str.trim()) continue; const tx=pdfjsLib.Util.transform(v1.transform,t.transform); if(Math.abs(tx[1])>Math.abs(tx[0])*.2) continue;
+    const h=Math.hypot(tx[2],tx[3]), cw=t.width/Math.max(1,t.str.length), re=/\S+/g; let m; while((m=re.exec(t.str))) out.push({s:m[0],x:tx[4]+cw*m.index,w:cw*m[0].length,base:tx[5],size:h}); }
+  return out; }
+function addInvisibleWords(page,inv,words,H){ const L=PDFLib, fname=page.node.newFontDictionary("FI",inv.ref), ops=[L.beginText(),L.setTextRenderingMode(L.TextRenderingMode.Invisible)]; let n=0;
+  for(const w of words){ const hex=inv.enc(w.s); if(!hex) continue; const size=Math.max(1,w.size), nat=inv.width(w.s)*size, tz=nat>0?Math.max(20,Math.min(500,w.w/nat*100)):100;
+    ops.push(L.setFontAndSize(fname,size),L.setCharacterSqueeze(tz),L.setTextMatrix(1,0,0,1,w.x,H-w.base),L.showText(L.PDFHexString.of(hex))); n++; }
+  ops.push(L.endText()); if(n) page.pushOperators(...ops); return n; }
+/* What would stop a page from being archived as it is: fonts not inside the file, or print (CMYK) colours. */
+function fontOk(fd){ if(!fd||!fd.lookup) return false; const st=fd.lookup(PN("Subtype"));
+  if(st===PN("Type3")) return true;
+  let d=fd; if(st===PN("Type0")){ const ds=fd.lookup(PN("DescendantFonts")); d=ds&&ds.lookup?ds.lookup(0):null; if(!d) return false; }
+  const desc=d.lookup(PN("FontDescriptor")); return !!(desc&&(desc.lookup(PN("FontFile"))||desc.lookup(PN("FontFile2"))||desc.lookup(PN("FontFile3")))); }
+const hasCMYK=o=>{ if(o===PN("DeviceCMYK")||o===PN("CMYK")) return true; if(o instanceof PDFLib.PDFArray){ for(let i=0;i<o.size();i++){ const x=o.lookup(i); if(x===PN("DeviceCMYK")||(x instanceof PDFLib.PDFArray&&hasCMYK(x))) return true; } } return false; };
+function streamBytes(st){ try{ return st instanceof PDFLib.PDFRawStream?PDFLib.decodePDFRawStream(st).decode():(st.getContents?st.getContents():null); }catch(e){ return null; } }
+/* Walks what a page actually draws: fonts used for visible text, print (CMYK) colours, images and nested drawings. */
+function contentBad(bytes,res,depth,seen){ if(!bytes) return "unreadable"; depth=depth||0; seen=seen||new Set(); if(depth>8) return null;
+  const L=PDFLib, T=pdfTokens(bytes), look=(k,n)=>{ const d=res&&res.lookup&&res.lookup(PN(k)); if(!(d instanceof L.PDFDict)) return null; const v=d.get(PN(n)); return v instanceof L.PDFRef?d.context.lookup(v):v; };
+  const refOf=(k,n)=>{ const d=res&&res.lookup&&res.lookup(PN(k)); const v=d instanceof L.PDFDict?d.get(PN(n)):null; return v instanceof L.PDFRef?v.tag:null; };
+  let tr=0, font=null, args=[];
+  for(const t of T){ if(t.t!=="op"){ args.push(t); continue; } const A=args; args=[]; const op=t.v;
+    if(op==="Tr"&&A[0]) tr=A[0].v; else if(op==="Tf"&&A[0]&&A[0].t==="name") font=A[0].v;
+    else if(op==="Tj"||op==="TJ"||op==="'"||op==="\""){ if(tr!==3&&font!=null){ const fd=look("Font",font); if(fd&&!fontOk(fd)) return "font";
+        if(fd&&fd.lookup&&fd.lookup(PN("Subtype"))===PN("Type3")){ const k="f"+font; if(!seen.has(k)){ seen.add(k); const r3=type3Bad(fd,depth,seen); if(r3) return r3; } } } }
+    else if(op==="k"||op==="K") return "cmyk";
+    else if((op==="cs"||op==="CS")&&A[0]&&A[0].t==="name"){ if(A[0].v==="DeviceCMYK"||hasCMYK(look("ColorSpace",A[0].v))) return "cmyk"; }
+    else if((op==="scn"||op==="SCN")&&A.length&&A[A.length-1].t==="name"){ const nm=A[A.length-1].v, pt=look("Pattern",nm); if(pt){ const d=pt.dict||pt, sh=d.lookup&&d.lookup(PN("Shading")); if(sh&&hasCMYK((sh.dict||sh).lookup(PN("ColorSpace")))) return "cmyk";
+        if(pt.dict){ const key=refOf("Pattern",nm)||"p"+nm; if(!seen.has(key)){ seen.add(key); const r=contentBad(streamBytes(pt),d.lookup(PN("Resources")),depth+1,seen); if(r) return r; } } } }
+    else if(op==="sh"&&A[0]){ const sh=look("Shading",A[0].v); if(sh&&hasCMYK((sh.dict||sh).lookup(PN("ColorSpace")))) return "cmyk"; }
+    else if(op==="Do"&&A[0]){ const x=look("XObject",A[0].v); if(!x||!x.dict) continue; if(x.dict.lookup(PN("Subtype"))===PN("Image")){ if(hasCMYK(x.dict.lookup(PN("ColorSpace")))) return "cmyk"; continue; }
+      const key=refOf("XObject",A[0].v); if(key&&seen.has(key)) continue; if(key) seen.add(key); const r=contentBad(streamBytes(x),x.dict.lookup(PN("Resources"))||res,depth+1,seen); if(r) return r; }
+    else if(op==="BI"&&/\/(Device)?CMYK\b/.test(String.fromCharCode(...bytes.subarray(t.s,Math.min(t.e,t.s+400))))) return "cmyk"; }
+  return null; }
+function type3Bad(fd,depth,seen){ const cp=fd.lookup(PN("CharProcs")), res=fd.lookup(PN("Resources")); if(!(cp instanceof PDFLib.PDFDict)) return null;
+  for(const [,v] of cp.entries()){ const st=v instanceof PDFLib.PDFRef?fd.context.lookup(v):v; if(st&&st.dict){ const r=contentBad(streamBytes(st),res,depth+1,seen); if(r) return r; } } return null; }
+function pageContentBytes(node){ const L=PDFLib, cont=node.Contents(); if(!cont) return new Uint8Array(0); const parts=cont instanceof L.PDFArray?[...Array(cont.size()).keys()].map(k=>cont.lookup(k)):[cont], ch=[];
+  for(const st of parts){ const b=streamBytes(st); if(!b) return null; ch.push(b); } let n=0; ch.forEach(c=>n+=c.length+1); const b=new Uint8Array(n); let o=0; ch.forEach(c=>{ b.set(c,o); o+=c.length; b[o++]=10; }); return b; }
+function pageBad(page){ const node=page.node, seen=new Set();
+  const r=contentBad(pageContentBytes(node),node.Resources(),0,seen); if(r) return r;
+  const an=node.Annots(); if(an) for(let i=0;i<an.size();i++){ const a=an.lookup(i); if(!a||!a.lookup) continue; const ap=a.lookup(PN("AP")), n=ap&&ap.lookup&&ap.lookup(PN("N"));
+    const sts=n&&n.dict?[n]:n instanceof PDFLib.PDFDict?[...n.entries()].map(([,v])=>n.context.lookup(v)).filter(x=>x&&x.dict):[];
+    for(const st of sts){ const q=contentBad(streamBytes(st),st.dict.lookup(PN("Resources")),0,seen); if(q) return q; } }
+  return null; }
+const BAD_ACTIONS=["Launch","Sound","Movie","ResetForm","ImportData","JavaScript","Hide","SetOCGState","Rendition","Trans","GoTo3DView"].map(PN);
+const OK_NAMED=["NextPage","PrevPage","FirstPage","LastPage"].map(PN);
+const actionBad=a=>{ if(!a||!a.lookup) return false; const s=a.lookup(PN("S")); return BAD_ACTIONS.includes(s)||(s===PN("Named")&&!OK_NAMED.includes(a.lookup(PN("N")))); };
+const xmlE=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+async function toPdfA(buf,p){ const L=PDFLib; let doc;
+  try{ doc=await PDFDocument.load(copyBytes(buf),{updateMetadata:false}); }catch(e){ throw new Error("This PDF couldn't be read. Try Repair PDF first."); }
+  if(doc.isEncrypted||doc.context.trailerInfo.Encrypt) throw new Error("This PDF is password-protected. Remove the password with Unlock PDF first; archive PDFs can't be encrypted.");
+  const ctx=doc.context, cat=doc.catalog, pages=doc.getPages(), bad=pages.map(pageBad), reasons={font:0,cmyk:0,unreadable:0};
+  bad.forEach(r=>{ if(r) reasons[r]=(reasons[r]||0)+1; });
+  /* pages that can't be kept as they are become sharp images, with their words kept searchable */
+  let inv=null, words=0;
+  if(bad.some(Boolean)){ inv=invisibleFont(doc); const pj=await openPdfjs(copyBytes(buf));
+    try{ for(let i=0;i<pages.length;i++){ if(!bad[i]) continue; p(`Archiving page ${i+1} of ${pages.length} as an image`,.1+.7*i/pages.length);
+        const pg=await pj.getPage(i+1), v1=pg.getViewport({scale:1}), sc=Math.min(2.8,Math.sqrt(24e6/(v1.width*v1.height))), vp=pg.getViewport({scale:sc}), c=document.createElement("canvas"); c.width=Math.ceil(vp.width); c.height=Math.ceil(vp.height);
+        const cx=c.getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,c.width,c.height); await pg.render({canvasContext:cx,viewport:vp}).promise;
+        const img=await doc.embedJpg(await canvasBytes(c,"image/jpeg",.9)); c.width=c.height=0; const ws=await pageWords(pg,v1);
+        const node=pages[i].node; ["Contents","Resources","Annots","CropBox","BleedBox","TrimBox","ArtBox","Group","Rotate","AA","Thumb","Metadata","PieceInfo","B","Trans","PresSteps","VP"].forEach(k=>node.delete(PN(k)));
+        node.set(PN("MediaBox"),ctx.obj([0,0,v1.width,v1.height])); node.set(PN("Resources"),ctx.obj({}));
+        pages[i].drawImage(img,{x:0,y:0,width:v1.width,height:v1.height}); words+=addInvisibleWords(pages[i],inv,ws,v1.height); pg.cleanup(); await tick(); } }
+    finally{ await pj.destroy(); } }
+  /* fonts listed on kept pages but never used for visible text: point them at the built-in invisible font */
+  const swapFonts=(res,depth,seen)=>{ if(!res||!res.lookup||depth>8) return; const fd=res.lookup(PN("Font"));
+    if(fd instanceof L.PDFDict) for(const [k,v] of fd.entries()){ const f=v instanceof L.PDFRef?ctx.lookup(v):v; if(!fontOk(f)){ inv=inv||invisibleFont(doc); fd.set(k,inv.ref); } }
+    const xo=res.lookup(PN("XObject")); if(xo instanceof L.PDFDict) for(const [,v] of xo.entries()){ const key=v instanceof L.PDFRef?v.tag:null; if(key&&seen.has(key)) continue; if(key) seen.add(key); const x=v instanceof L.PDFRef?ctx.lookup(v):v; if(x&&x.dict&&x.dict.lookup(PN("Subtype"))===PN("Form")) swapFonts(x.dict.lookup(PN("Resources")),depth+1,seen); } };
+  pages.forEach((page,i)=>{ if(bad[i]) return; const seen=new Set(); swapFonts(page.node.Resources(),0,seen);
+    const an=page.node.Annots(); if(an) for(let k=0;k<an.size();k++){ const a=an.lookup(k), ap=a&&a.lookup&&a.lookup(PN("AP")), n=ap&&ap.lookup&&ap.lookup(PN("N")); if(n&&n.dict) swapFonts(n.dict.lookup(PN("Resources")),0,seen); } });
+  p("Applying archive rules",.85);
+  /* annotations: printable, appearance only, no actions or media */
+  const dropAnnot=["Sound","Movie","3D","RichMedia","Screen","FileAttachment","TrapNet"].map(PN);
+  pages.forEach(page=>{ const node=page.node; node.delete(PN("AA")); const an=node.Annots(); if(!an) return; const keep=[];
+    for(let i=0;i<an.size();i++){ const ref=an.get(i), a=an.lookup(i); if(!a||!a.lookup) continue; const st=a.lookup(PN("Subtype"));
+      if(dropAnnot.includes(st)) continue; const ap=a.lookup(PN("AP"));
+      if(st!==PN("Link")&&st!==PN("Popup")){ if(!ap||!ap.lookup||!ap.lookup(PN("N"))) continue; ap.delete(PN("D")); ap.delete(PN("R")); }
+      const f=(pdfNum(a.lookup(PN("F")))||0); a.set(PN("F"),ctx.obj((f|4)&~(1|2|32|256))); a.delete(PN("AA")); if(actionBad(a.lookup(PN("A")))) a.delete(PN("A"));
+      keep.push(ref); }
+    if(keep.length) node.set(PN("Annots"),ctx.obj(keep)); else node.delete(PN("Annots")); });
+  /* the document: no scripts, attachments or form tricks */
+  cat.delete(PN("AA")); if(actionBad(cat.lookup(PN("OpenAction")))) cat.delete(PN("OpenAction"));
+  const names=cat.lookup(PN("Names")); if(names&&names.lookup){ names.delete(PN("JavaScript")); names.delete(PN("EmbeddedFiles")); names.delete(PN("AlternatePresentations")); }
+  ["AlternatePresentations","Collection","Requirements","Perms","NeedsRendering"].forEach(k=>cat.delete(PN(k)));
+  const af=cat.lookup(PN("AcroForm")); if(af&&af.lookup){ af.delete(PN("NeedAppearances")); af.delete(PN("XFA")); }
+  const ocp=cat.lookup(PN("OCProperties")); if(ocp&&ocp.lookup){ const fixCfg=d=>{ if(!d||!d.lookup) return; if(!d.lookup(PN("Name"))) d.set(PN("Name"),L.PDFString.of("Default")); d.delete(PN("AS")); };
+    fixCfg(ocp.lookup(PN("D"))); const cf=ocp.lookup(PN("Configs")); if(cf&&cf.size) for(let i=0;i<cf.size();i++) fixCfg(cf.lookup(i)); }
+  const walkOut=(it,depth)=>{ let n=0; while(it&&it.lookup&&n++<5000&&depth<50){ if(actionBad(it.lookup(PN("A")))) it.delete(PN("A")); walkOut(it.lookup(PN("First")),depth+1); it=it.lookup(PN("Next")); } };
+  const ol=cat.lookup(PN("Outlines")); if(ol&&ol.lookup) walkOut(ol.lookup(PN("First")),0);
+  /* every object: rules on images, graphics states, fonts and filters */
+  for(const [ref,o] of ctx.enumerateIndirectObjects()){ const d=o instanceof L.PDFDict?o:o&&o.dict instanceof L.PDFDict?o.dict:null; if(!d) continue;
+    const ty=d.lookup(PN("Type")), sub=d.lookup(PN("Subtype"));
+    if(sub===PN("Image")){ d.delete(PN("Interpolate")); d.delete(PN("Alternates")); d.delete(PN("OPI")); }
+    if(sub===PN("Form")&&o.dict){ ["OPI","PS","Ref","Subtype2"].forEach(k=>d.delete(PN(k))); }
+    if(ty===PN("ExtGState")||d.lookup(PN("TR"))||d.lookup(PN("TR2"))){ d.delete(PN("TR")); if(d.lookup(PN("TR2"))&&d.lookup(PN("TR2"))!==PN("Default")) d.delete(PN("TR2")); }
+    if(ty===PN("FontDescriptor")){ d.delete(PN("CIDSet")); d.delete(PN("CharSet")); }
+    if(ty===PN("Action")||d.lookup(PN("S"))){ if(d.lookup(PN("Next"))) d.delete(PN("Next")); }
+    if(o!==cat&&!(ty===PN("Metadata")&&ref===cat.get(PN("Metadata")))&&d.get(PN("Metadata"))) d.delete(PN("Metadata"));
+    if(o instanceof L.PDFRawStream){ const f=d.lookup(PN("Filter")), chain=f instanceof L.PDFArray?[...Array(f.size()).keys()].map(i=>f.lookup(i)):[f];
+      if(chain.some(x=>x===PN("LZWDecode")||x===PN("LZW"))){ try{ const raw=L.decodePDFRawStream(o).decode(), fs=ctx.flateStream(raw,{}); for(const [k,v] of d.entries()) if(![PN("Filter"),PN("DecodeParms"),PN("Length")].includes(k)) fs.dict.set(k,v); ctx.assign(ref,fs); }catch(e){} } } }
+  /* colour profile and archive identity */
+  const icc=ctx.register(ctx.flateStream(b64u8(SRGB_ICC),{N:3}));
+  cat.set(PN("OutputIntents"),ctx.obj([ctx.obj({Type:"OutputIntent",S:"GTS_PDFA1",OutputConditionIdentifier:L.PDFString.of("sRGB IEC61966-2.1"),Info:L.PDFString.of("sRGB IEC61966-2.1"),RegistryName:L.PDFString.of("http://www.color.org"),DestOutputProfile:icc})]));
+  const g=k=>{ try{ return doc["get"+k]()||""; }catch(e){ return ""; } };
+  const title=g("Title"), author=g("Author"), subject=g("Subject"), keywords=g("Keywords"), creator=g("Creator"); let created=null; try{ created=doc.getCreationDate(); }catch(e){}
+  const now=new Date(); now.setMilliseconds(0); if(!created||isNaN(created)) created=now; else created.setMilliseconds(0);
+  const info=ctx.obj({}); const sx=(k,v)=>{ if(v) info.set(PN(k),L.PDFHexString.fromText(v)); };
+  sx("Title",title); sx("Author",author); sx("Subject",subject); sx("Keywords",keywords); sx("Creator",creator); sx("Producer","Folio Workbench");
+  info.set(PN("CreationDate"),L.PDFString.fromDate(created)); info.set(PN("ModDate"),L.PDFString.fromDate(now));
+  ctx.trailerInfo.Info=ctx.register(info);
+  const iso=d=>d.toISOString().replace(/\.\d{3}Z$/,"Z");
+  const xmp=`<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+<rdf:Description rdf:about="" xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:pdf="http://ns.adobe.com/pdf/1.3/">
+<pdfaid:part>2</pdfaid:part><pdfaid:conformance>B</pdfaid:conformance>
+${title?`<dc:title><rdf:Alt><rdf:li xml:lang="x-default">${xmlE(title)}</rdf:li></rdf:Alt></dc:title>`:""}${author?`<dc:creator><rdf:Seq><rdf:li>${xmlE(author)}</rdf:li></rdf:Seq></dc:creator>`:""}${subject?`<dc:description><rdf:Alt><rdf:li xml:lang="x-default">${xmlE(subject)}</rdf:li></rdf:Alt></dc:description>`:""}
+${keywords?`<pdf:Keywords>${xmlE(keywords)}</pdf:Keywords>`:""}${creator?`<xmp:CreatorTool>${xmlE(creator)}</xmp:CreatorTool>`:""}<pdf:Producer>Folio Workbench</pdf:Producer>
+<xmp:CreateDate>${iso(created)}</xmp:CreateDate><xmp:ModifyDate>${iso(now)}</xmp:ModifyDate><xmp:MetadataDate>${iso(now)}</xmp:MetadataDate>
+</rdf:Description></rdf:RDF></x:xmpmeta>
+${" ".repeat(1200)}
+<?xpacket end="w"?>`;
+  cat.set(PN("Metadata"),ctx.register(ctx.stream(new TextEncoder().encode(xmp),{Type:"Metadata",Subtype:"XML"})));
+  const idb=crypto.getRandomValues(new Uint8Array(16)), id=[...idb].map(x=>x.toString(16).padStart(2,"0")).join("");
+  ctx.trailerInfo.ID=ctx.obj([L.PDFHexString.of(id),L.PDFHexString.of(id)]);
+  pruneUnused(doc);
+  const bytes=await doc.save({useObjectStreams:false,updateFieldAppearances:false});
+  return {bytes,kept:pages.length-bad.filter(Boolean).length,raster:bad.filter(Boolean).length,reasons,words}; }
+
+/*UP16-JS-END*/
 /* ---------- tools ---------- */
 const GROUPS=["Organize","Optimize & repair","Convert to PDF","Convert from PDF","Edit & sign","Security","AI & OCR"];
 const TOOLS=[
@@ -1288,12 +1706,24 @@ const TOOLS=[
     return out1(baseName(it.file.name)+"_"+o.size+".pdf",pdfBlob(await out.save()),`${emb.length} pages resized to ${o.size}.`); }},
 
 /* Optimize & repair */
- {id:"compress",g:1,code:"CMP",name:"Compress PDF",desc:"Shrink file size for email and upload limits.",accept:"pdf",batch:true,btn:"Compress PDF",
-  opts:()=>F("Compression",R("lvl",[["light","Light"],["medium","Recommended"],["strong","Strong"],["max","Extreme"]],"medium"),"Stronger compression gives smaller files and softer images.")+`<p class="note">Pages are re-encoded as images, so text in the result can't be selected. Best for scans and image-heavy files.</p>`,
-  async run(p,o){ const it=pdfOne(), L={light:[1.6,.82],medium:[1.25,.66],strong:[1,.45],max:[.8,.32]}[o.lvl]||[1.25,.66], out=await PDFDocument.create();
-    await rasterize(it.buf,{scale:L[0]},async(c,w,h,i,n)=>{ p(`Compressing page ${i} of ${n}`,i/n); await rasterPage(out,c,w,h,L[1]); });
-    const bytes=await out.save({useObjectStreams:true}), before=it.file.size, after=bytes.length, pct=Math.round((1-after/before)*100);
-    return out1(baseName(it.file.name)+"_compressed.pdf",pdfBlob(bytes),pct>0?`${fmtBytes(before)} → ${fmtBytes(after)}, ${pct}% smaller.`:`${fmtBytes(before)} → ${fmtBytes(after)}. This file was already well compressed; try Light, or keep the original.`); }},
+ {id:"compress",g:1,code:"CMP",name:"Compress PDF",desc:"Shrink file size, or fit an upload limit like 200 KB, with text kept sharp.",accept:"pdf",batch:true,btn:"Compress PDF",
+  opts:()=>F("Method",R("mode",[["smart","Keep text sharp"],["raster","Smallest file"]],"smart"),"Keep text sharp shrinks only the pictures inside the PDF, so text stays crisp and selectable. Smallest file turns every page into an image.")+F("Target size",S("target",[["0","No limit (use the level below)"],["100","Under 100 KB"],["200","Under 200 KB"],["300","Under 300 KB"],["500","Under 500 KB"],["1024","Under 1 MB"],["2048","Under 2 MB"],["5120","Under 5 MB"]],"0"),"For upload limits on government, exam and job portals. Folio finds the best quality that still fits.")+F("Compression level",R("lvl",[["light","Light"],["medium","Recommended"],["strong","Strong"],["max","Extreme"]],"medium"),"Used when there's no target size."),
+  async run(p,o){ const it=pdfOne(), before=it.file.size, target=(+o.target||0)*1024, name=baseName(it.file.name)+"_compressed.pdf", cache=new Map(), raster=o.mode==="raster"; let best=null, note="", usedRaster=raster, tries=0;
+    const ev=async(kind,i)=>{ tries++; const pp=(m,f)=>p(target?`Finding the best quality that fits (try ${tries}) · ${m}`:m,target?Math.min(.95,(tries-1+(f||0))/7):(f||0)*.95);
+      return kind==="s"?(await smartCompress(it.buf,SMART_LV[i],pp,cache)).bytes:await rasterCompress(it.buf,RAST_LV[i][0],RAST_LV[i][1],pp); };
+    if(target&&before<=target) return out1(name,pdfBlob(copyBytes(it.buf)),`${fmtBytes(before)}: already under ${fmtBytes(target)}, so it's unchanged.`);
+    if(!target) best=await ev(raster?"r":"s",raster?({light:0,medium:2,strong:4,max:6}[o.lvl]??2):({light:1,medium:3,strong:6,max:9}[o.lvl]??3));
+    else { const search=async kind=>{ const lv=kind==="s"?SMART_LV:RAST_LV; let lo=0, hi=lv.length-1; const last=await ev(kind,hi); if(last.length>target) return {fit:null,small:last};
+        let fit=last; hi--; while(lo<=hi){ const mid=(lo+hi)>>1, b=await ev(kind,mid); if(b.length<=target){ fit=b; hi=mid-1; } else lo=mid+1; } return {fit,small:last}; };
+      const r=raster?{fit:null,small:null}:await search("s");
+      if(r.fit) best=r.fit;
+      else { const r2=await search("r"); usedRaster=!!r2.fit||raster;
+        if(r2.fit){ best=r2.fit; if(!raster) note=" To fit, pages were turned into images, so their text can't be selected. Run OCR PDF on the result to make it searchable again."; }
+        else { best=[r.small,r2.small].filter(Boolean).sort((a,b)=>a.length-b.length)[0]; usedRaster=best===r2.small; note=` This is as small as Folio can make it while keeping it readable, still over ${fmtBytes(target)}. Try removing pages you don't need, or splitting the file.`; } } }
+    const after=best.length;
+    if(after>=before) return out1(name,pdfBlob(copyBytes(it.buf)),`${fmtBytes(before)}: this file is already well compressed, so it's unchanged. Try Strong, Extreme or Smallest file.`);
+    const pct=Math.min(99,Math.round((1-after/before)*100));
+    return out1(name,pdfBlob(best),`${fmtBytes(before)} → ${fmtBytes(after)}, ${pct}% smaller${target&&after<=target?`, under your ${fmtBytes(target)} limit`:""}.${usedRaster?(note?"":" Pages are now images, so text can't be selected."):" Text and drawings are untouched, so they stay sharp and selectable."}${note}`); }},
  {id:"gray",g:1,code:"B/W",name:"Grayscale PDF",desc:"Convert colors to black and white for cheaper printing.",accept:"pdf",batch:true,btn:"Convert to grayscale",
   opts:()=>F("Quality",R("q",[["std","Standard"],["high","High"]],"std"))+`<p class="note">Pages are re-encoded as images, so text in the result can't be selected.</p>`,
   async run(p,o){ const it=pdfOne(), out=await PDFDocument.create(), sc=o.q==="high"?2:1.4;
@@ -1383,12 +1813,25 @@ const TOOLS=[
     return out1(name,doc.output("blob"),`${doc.getNumberOfPages()} page${doc.getNumberOfPages()>1?"s":""} created.`); }},
 
 /* Convert from PDF */
- {id:"pdf2word",g:3,code:"DOCX",name:"PDF to Word",desc:"Get an editable .docx with headings, paragraphs and lists.",accept:"pdf",batch:true,btn:"Convert to Word",
-  opts:()=>F("Page breaks",R("br",[["yes","Keep page breaks"],["no","Continuous text"]],"yes"))+`<p class="note">Text, headings and paragraphs come across; images and exact layout don't. Scanned PDFs have no text layer: run OCR PDF first.</p>`,
-  async run(p,o){ const it=pdfOne(), pages=await pdfLines(it.buf,p), blocks=[];
-    pages.forEach((rows,i)=>{ if(i&&o.br==="yes") blocks.push({k:"br"}); blocks.push(...toBlocks(rows)); });
-    if(!blocks.some(b=>b.t)) throw new Error(`No text found in ${it.file.name}. It looks scanned; run OCR PDF first.`);
-    p("Writing .docx",.9); return out1(baseName(it.file.name)+".docx",await makeDocx(blocks),`${blocks.filter(b=>b.t).length} paragraphs from ${pages.length} pages.`); }},
+ {id:"pdf2word",g:3,code:"DOCX",name:"PDF to Word",desc:"Get an editable .docx that keeps fonts, bold, tables, columns and images.",accept:"pdf",batch:true,btn:"Convert to Word",
+  opts:()=>F("Layout",R("lay",[["keep","Keep the layout"],["simple","Plain text only"]],"keep"),"Keep the layout brings across fonts, sizes, bold and italics, centred lines, tables, two-column pages and pictures.")+F("Page breaks",R("br",[["yes","Keep page breaks"],["no","Continuous text"]],"yes"))+`<p class="note">Scanned PDFs have no text layer: run OCR PDF first.</p>`,
+  async run(p,o){ const it=pdfOne();
+    if(o.lay==="simple"){ const pages=await pdfLines(it.buf,p), blocks=[];
+      pages.forEach((rows,i)=>{ if(i&&o.br==="yes") blocks.push({k:"br"}); blocks.push(...toBlocks(rows)); });
+      if(!blocks.some(b=>b.t)) throw new Error(`No text found in ${it.file.name}. It looks scanned; run OCR PDF first.`);
+      p("Writing .docx",.9); return out1(baseName(it.file.name)+".docx",await makeDocx(blocks),`${blocks.filter(b=>b.t).length} paragraphs from ${pages.length} pages.`); }
+    const pages=await layoutPages(it.buf,p); let tables=0;
+    if(!pages.some(pg=>pg.items.length)) throw new Error(`No text found in ${it.file.name}. It looks scanned; run OCR PDF first.`);
+    pages.forEach(pg=>{ const parts=splitColumns(pg), cut=parts.length>1?Math.max(...parts[0].map(t=>t.x+t.w)):pg.w;
+      pg.cols=parts.map((items,ci)=>colBlocks(items,pg.w,pg.imgs.filter(im=>parts.length===1||(ci===0?im.x+im.w/2<cut:im.x+im.w/2>=cut)),parts.length===1?pg.w/2:null));
+      pg.cols.forEach(c=>c.forEach(b=>{ if(b.k==="table") tables++; })); });
+    p("Writing .docx",.92); const r=await makeDocx2(pages,{br:o.br==="yes"});
+    return out1(baseName(it.file.name)+".docx",r.blob,`${pages.length} page${pages.length>1?"s":""} converted with fonts, bold and italics${tables?`, ${tables} table${tables>1?"s":""}`:""}${r.images?`, ${r.images} picture${r.images>1?"s":""}`:""}.`); }}, 
+ {id:"pdfa",g:3,code:"PDF/A",name:"PDF to PDF/A",desc:"Make an archive-ready PDF/A-2b for courts, tax and government portals.",accept:"pdf",batch:true,btn:"Convert to PDF/A",
+  opts:()=>`<p class="note">PDF/A is the long-term archive format many courts, tax offices and government portals ask for. Folio builds in the colour profile and archive details, removes scripts and attachments, and keeps your text and drawings as they are. Pages that use fonts missing from the file, or print-only colours, are saved as sharp images with their words still searchable.</p>`,
+  async run(p,o){ const it=pdfOne(); p("Checking every page",.05); const r=await toPdfA(it.buf,p);
+    const why=[r.reasons.font?"fonts that aren't inside the file":"",r.reasons.cmyk?"print (CMYK) colours":"",r.reasons.unreadable?"content Folio couldn't read":""].filter(Boolean).join(" or ");
+    const n=r.kept+r.raster; return out1(baseName(it.file.name)+"_PDFA.pdf",pdfBlob(r.bytes),`PDF/A-2b file ready. ${r.kept} of ${n} page${n>1?"s":""} kept exactly as before${r.raster?`; ${r.raster} page${r.raster>1?"s":""} used ${why}, so ${r.raster>1?"they were":"it was"} saved as ${r.raster>1?"images":"an image"} with ${r.words.toLocaleString()} words still searchable`:""}.`); }},
  {id:"pdf2xls",g:3,code:"XLSX",name:"PDF to Excel",desc:"Pull tables out of a PDF into a spreadsheet.",accept:"pdf",batch:true,btn:"Convert to Excel",
   opts:()=>F("Sheets",R("mode",[["page","One sheet per page"],["one","Everything on one sheet"]],"page"))+F("Numbers",R("num",[["yes","Convert to numbers"],["no","Keep as text"]],"yes"))+`<p class="note">Works best on PDFs made from spreadsheets or reports. Columns are rebuilt from text positions.</p>`,
   async run(p,o){ await needLib("xlsx"); const it=pdfOne(), pages=await pdfLines(it.buf,p), wb=XLSX.utils.book_new(); let all=[];
@@ -1409,10 +1852,10 @@ const TOOLS=[
     p("Writing .pptx",.95); const blob=await pptx.write({outputType:"blob"});
     return out1(baseName(it.file.name)+".pptx",blob,`${it.pages} slides created.`); }},
  {id:"pdf2img",g:3,code:"IMG",name:"PDF to JPG / PNG",desc:"Save every page as an image.",accept:"pdf",batch:true,btn:"Convert to images",
-  opts:()=>F("Format",R("fmt",[["jpg","JPG"],["png","PNG"]],"jpg"))+F("Resolution",R("dpi",[["72","72 dpi"],["150","150 dpi"],["300","300 dpi"]],"150"),"150 dpi suits screens; 300 dpi suits print.")+PAGES(),
+  opts:()=>F("Format",R("fmt",[["jpg","JPG"],["png","PNG"]],"jpg"))+F("Resolution",R("dpi",[["72","72 dpi"],["150","150 dpi"],["300","300 dpi"],["600","600 dpi"]],"150"),"150 dpi suits screens, 300 dpi suits print, 600 dpi is for fine detail (very large pages are capped to keep your phone responsive).")+PAGES(),
   async run(p,o){ const it=pdfOne(), b=baseName(it.file.name), type=o.fmt==="png"?"image/png":"image/jpeg", files=[];
     const only=o.pages.trim()?new Set(flatPages(o.pages,it.pages).map(i=>i+1)):null;
-    await rasterize(it.buf,{scale:+o.dpi/72,only},async(c,w,h,i,n)=>{ p(`Rendering page ${i} of ${n}`,i/n); files.push({name:`${b}_page${String(i).padStart(3,"0")}.${o.fmt}`,blob:await canvasBlob(c,type,.92)}); });
+    await rasterize(it.buf,{scale:+o.dpi/72,only,maxPx:36e6},async(c,w,h,i,n)=>{ p(`Rendering page ${i} of ${n}`,i/n); files.push({name:`${b}_page${String(i).padStart(3,"0")}.${o.fmt}`,blob:await canvasBlob(c,type,.92)}); });
     return {files,sum:`${files.length} image${files.length>1?"s":""} at ${o.dpi} dpi.`}; }},
  {id:"imgx",g:3,code:"PIC",name:"Extract images",desc:"Pull every photo and graphic out of a PDF at original quality.",accept:"pdf",batch:true,btn:"Extract images",
   opts:()=>F("Format",R("fmt",[["png","PNG (lossless)"],["jpg","JPG (smaller)"]],"png"))+F("Skip small images",R("min",[["0","Keep all"],["48","Under 48 px"],["150","Under 150 px"]],"48"),"Skips icons, bullets and tiny decorations.")+PAGES(),
@@ -1471,7 +1914,7 @@ const TOOLS=[
     if(o.flat==="yes"){ try{ form.updateFieldAppearances(); }catch(e){} form.flatten(); }
     return out1(baseName(it.file.name)+"_filled.pdf",pdfBlob(await d.save()),`${n} field${n===1?"":"s"} filled${o.flat==="yes"?" and flattened":""}.`); }},
  {id:"redact",g:4,code:"RED",name:"Redact PDF",desc:"Black out private text and images for good, by hand or by search.",accept:"pdf",plain:true,btn:"Redact PDF",noSave:true,
-  opts:()=>`<p class="note">Drag boxes over anything to hide, or search for words to black out on every page. Redacted pages are flattened to images, so the covered text is really removed, not just hidden. Other pages stay untouched.</p>`,
+  opts:()=>`<p class="note">Drag boxes over anything to hide, or search for words to black out on every page. Covered text is deleted from the file, not just hidden, and Folio checks the saved file to prove it. The rest of each page stays searchable, and other pages stay untouched.</p>`,
   async onFiles(){ await edInit("redact"); },
   async run(p){ return edRedact(p); }},
  {id:"crop",g:4,code:"CROP",name:"Crop PDF",desc:"Trim margins from pages by a set amount.",accept:"pdf",plain:true,batch:true,btn:"Crop pages",
@@ -1564,24 +2007,21 @@ const TOOLS=[
   async run(p,o,live){ const it=pdfOne(), only=o.pages.trim()?new Set(flatPages(o.pages,it.pages).map(i=>i+1)):null, s=await getSample();
     let eng=o.eng==="auto"?(s?"ai":"tess"):o.eng; if(eng==="ai"&&!s) throw new Error("The AI engine works when this app is open inside Claude. Choose On-device instead.");
     let tw=null;
-    if(eng==="tess"){ p("Loading on-device OCR",.02); await needLib("tess");
-      const local=ENV.offline?{workerPath:absUrl("lib/npm/tesseract.js@5.1.1/dist/worker.min.js"),corePath:absUrl("lib/npm/tesseract.js-core@5.1.1/"),...(/^(eng|hin|eng\+hin)$/.test(o.lang)?{langPath:absUrl("lib/lang")}:{})}:{};
-      try{ tw=await Promise.race([Tesseract.createWorker(o.lang,1,{...local,logger:m=>{ if(m&&m.status&&typeof m.progress==="number") p("Preparing OCR: "+m.status,.02+m.progress*.08); }}),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),90000))]); }
+    if(eng==="tess"){ p("Loading on-device OCR",.02);
+      try{ tw=await tessWorker(o.lang,(m,f)=>p(m,.02+f*.08)); }
       catch(e){ throw new Error("On-device OCR couldn't download its language files here."+(s?" Choose the AI engine instead.":" Check your connection, or open the app inside Claude to use AI OCR.")); } }
     const searchable=o.out==="pdf", out=searchable?await PDFDocument.create():null, font=searchable?await out.embedFont(StandardFonts.Helvetica):null; let txt="", skipped=0, pages=0;
     const J=`Read every line of text on this page image. Return ONLY a JSON array with one object per line, in reading order: {"t":"line text","x":left,"y":top,"w":width,"h":height} where x, y, w, h are fractions (0 to 1) of the page width and height. Keep the original language.`;
     const TX="Transcribe all text on this page exactly as written, in its original language, keeping line breaks and reading order. Render tables as rows with | between cells. Output only the text. If the page has no text, output [blank page].";
     try{
       await rasterize(it.buf,{scale:eng==="tess"?2:1.6,only},async(c,w,h,i,n)=>{ p(`Reading page ${i} of ${n}`,.1+.85*i/n); pages++; let lines=[];
-        if(eng==="tess"){ const {data}=await tw.recognize(c); lines=(data.lines||[]).map(l=>({t:(l.text||"").trim(),x:l.bbox.x0/c.width,y:l.bbox.y0/c.height,w:(l.bbox.x1-l.bbox.x0)/c.width,h:(l.bbox.y1-l.bbox.y0)/c.height})).filter(l=>l.t); }
+        if(eng==="tess"){ const {data}=await tw.recognize(c); lines=tessLines(data,c.width,c.height); }
         else{ const blob=await canvasBlob(c,"image/jpeg",.85);
           if(searchable) lines=parseOcrLines(await ai(J,{images:[blob],cache:false}));
           else lines=(await ai(TX,{images:[blob],cache:false,onText:({text})=>live(txt+`[Page ${i}]\n`+text)})).trim().split("\n").map(t=>({t})); }
         txt+=`[Page ${i}]\n${lines.map(l=>l.t).join("\n")}\n\n`; live(txt);
         if(searchable){ await rasterPage(out,c,w,h,.82); const pg=out.getPage(out.getPageCount()-1);
-          for(const l of lines){ if(l.x==null) continue; if(!canEncode(font,l.t)){ skipped++; continue; }
-            let size=Math.max(3,l.h*h*0.85); const nat=font.widthOfTextAtSize(l.t,size); if(nat>0&&l.w>0) size=Math.max(2,Math.min(size*1.6,size*l.w*w/nat));
-            pg.drawText(l.t,{x:l.x*w,y:h-(l.y+l.h)*h+l.h*h*0.22,size,font,opacity:0}); } } });
+          skipped+=hiddenLines(pg,font,lines,w,h); } });
     } finally { if(tw) try{ await tw.terminate(); }catch(e){} }
     const b=baseName(it.file.name)+"_ocr", files=[];
     if(searchable) files.push({name:baseName(it.file.name)+"_searchable.pdf",blob:pdfBlob(await out.save())});
@@ -1880,8 +2320,9 @@ async function edInit(kind){
       ED.sel=hit; edSync(); if(hit){ ED.drag={t:"move",a:hit,ox:x,oy:y,resize:false,o:snap(hit)}; ov.setPointerCapture(e.pointerId); } reqDraw(); return; }
     if(m==="edittext"){ const ti=(ED.ti[ED.page]||[]).find(b=>x>=b.x-2&&x<=b.x+b.w+2&&y>=b.y-b.h*0.95&&y<=b.y+b.h*0.3);
       if(!ti){ toast("Click directly on a line of text. Scanned pages have no editable text."); return; }
-      const pd=1.2; L.push({t:"rect",kind:"white",x:ti.x-pd,y:ti.y-ti.h*0.92-pd,w:ti.w+2*pd,h:ti.h*1.2+2*pd,c:"#ffffff"});
-      addAnn({t:"text",x:ti.x,y:ti.y,s:Math.round(ti.h*10)/10,c:"#000000",txt:ti.str}); setMode("select"); $("edText").focus(); $("edText").select(); return; }
+      const pd=1.2, bx={x:ti.x-pd,y:ti.y-ti.h*0.92-pd,w:ti.w+2*pd,h:ti.h*1.2+2*pd}, col=sampleColors($("edBase"),bx,ED.scale*ED.dpr), fk=ti.fi?stdFontKey(ti.fi):"Helvetica";
+      L.push({t:"rect",kind:"white",...bx,c:col.bg,src:true});
+      addAnn({t:"text",x:ti.x,y:ti.y,s:Math.round(ti.h*10)/10,c:col.ink,txt:ti.str,f:fk,orig:ti.str}); toast(`Matched: ${ti.fi?ti.fi.face:"Helvetica"}${ti.fi&&ti.fi.bold?" bold":""}${ti.fi&&ti.fi.italic?" italic":""}, ${Math.round(ti.h*10)/10} pt. Type the new text above.`); setMode("select"); $("edText").focus(); $("edText").select(); return; }
     if(m==="text"){ const t=$("edText").value.trim(); if(!t){ toast("Type the text in the box above first."); $("edText").focus(); return; } const s=+$("edSize").value||12; addAnn({t:"text",x,y:y+s*0.35,s,c:color,txt:t}); return; }
     if(m==="image"){ if(!ED.img){ toast("Choose an image first."); return; } const w=Math.min(160,ED.vw*0.4), h=w*ED.img.h/ED.img.w; addAnn({t:"img",x:x-w/2,y:y-h/2,w,h,img:ED.img}); setMode("select"); return; }
     ov.setPointerCapture(e.pointerId);
@@ -1930,7 +2371,7 @@ async function edRender(){
   if(!c){ const vp=pg.getViewport({scale:ED.scale*ED.dpr}); c=document.createElement("canvas"); c.width=Math.ceil(vp.width); c.height=Math.ceil(vp.height);
     const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); await pg.render({canvasContext:x,viewport:vp}).promise;
     ED.cache.set(key,c); if(ED.cache.size>8) ED.cache.delete(ED.cache.keys().next().value); }
-  if(!ED.ti[ED.page]){ try{ const tc=await pg.getTextContent(); ED.ti[ED.page]=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>{ const tx=pdfjsLib.Util.transform(v1.transform,i.transform); return {x:tx[4],y:tx[5],w:i.width,h:Math.hypot(tx[2],tx[3]),str:i.str}; }); }catch(e){ ED.ti[ED.page]=[]; } }
+  if(!ED.ti[ED.page]){ try{ const tc=await pg.getTextContent(); ED.ti[ED.page]=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>{ const tx=pdfjsLib.Util.transform(v1.transform,i.transform); return {x:tx[4],y:tx[5],w:i.width,h:Math.hypot(tx[2],tx[3]),str:i.str,fi:fontInfo(pg,i.fontName,tc.styles)}; }); }catch(e){ ED.ti[ED.page]=[]; } }
   if(tok!==ED.tok||!$("edStage")) return;
   const st=$("edStage"); st.style.width=W+"px"; st.style.height=(v1.height*ED.scale)+"px";
   const base=$("edBase"); base.width=c.width; base.height=c.height; base.getContext("2d").drawImage(c,0,0);
@@ -1961,9 +2402,9 @@ function edDraw(){
     if(a.born){ const e=(now-a.born)/260; if(e<1){ const t=1-Math.pow(1-e,3), b=annBox(a), cx=b.x+b.w/2, cy=b.y+b.h/2, s=.8+.2*t; ctx.globalAlpha=Math.max(.15,t); ctx.translate(cx,cy); ctx.scale(s,s); ctx.translate(-cx,-cy); anim=true; } else delete a.born; }
     if(a.t==="rect"){ if(a.kind==="hl"){ ctx.globalAlpha*=.35; ctx.fillStyle=a.c; ctx.fillRect(a.x,a.y,a.w,a.h); }
       else if(a.kind==="box"){ ctx.strokeStyle=a.c; ctx.lineWidth=2; ctx.strokeRect(a.x,a.y,a.w,a.h); }
-      else { ctx.fillStyle=a.kind==="white"?"#ffffff":"#000000"; ctx.fillRect(a.x,a.y,a.w,a.h); } }
+      else { ctx.fillStyle=a.kind==="white"?(a.c||"#ffffff"):"#000000"; ctx.fillRect(a.x,a.y,a.w,a.h); } }
     else if(a.t==="path"){ ctx.strokeStyle=a.c; ctx.lineWidth=a.lw; ctx.lineCap=ctx.lineJoin="round"; ctx.beginPath(); a.pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.stroke(); }
-    else if(a.t==="text"){ ctx.fillStyle=a.c; ctx.font=`${a.s}px Helvetica, Arial, ${FONT_STACK}`; ctx.fillText(a.txt,a.x,a.y); a.w=ctx.measureText(a.txt).width; }
+    else if(a.t==="text"){ ctx.fillStyle=a.c; ctx.font=cssFontOf(a); ctx.fillText(a.txt,a.x,a.y); a.w=ctx.measureText(a.txt).width; }
     else if(a.t==="img"){ ctx.drawImage(a.img.bm,a.x,a.y,a.w,a.h); }
     ctx.restore();
   }
@@ -1989,6 +2430,7 @@ async function redactSearch(q){
     if(i%8===0) await tick(); }
   markStrip(); reqDraw(); toast(hits?`${hits} match${hits>1?"es":""} covered. Check each page, then press Redact PDF.`:"No matches found. Scanned pages have no searchable text.",hits?"ok":null);
 }
+const cssFontOf=a=>{ const f=a.f||""; return `${/Italic|Oblique/.test(f)?"italic ":""}${/Bold/.test(f)?"bold ":""}${a.s}px ${/^Times/.test(f)?"'Times New Roman',Times,serif":/^Courier/.test(f)?"'Courier New',Courier,monospace":"Helvetica,Arial"},${FONT_STACK}`; };
 /* draws annotations into a pdf-lib page; P maps editor coords → PDF points, f scales sizes */
 async function drawAnns(doc,pg,list,P,f,font,embedded,rot){
   const box=(x,y,w,h)=>{ const [a,b]=P(x,y),[c,d]=P(x+w,y+h); return {x:Math.min(a,c),y:Math.min(b,d),width:Math.abs(c-a),height:Math.abs(d-b)}; };
@@ -1996,19 +2438,33 @@ async function drawAnns(doc,pg,list,P,f,font,embedded,rot){
     if(a.t==="rect"){ const r=box(a.x,a.y,a.w,a.h);
       if(a.kind==="hl") pg.drawRectangle({...r,color:hexRgb(a.c),opacity:.35});
       else if(a.kind==="box") pg.drawRectangle({...r,borderColor:hexRgb(a.c),borderWidth:2*f});
-      else pg.drawRectangle({...r,color:a.kind==="white"?rgb(1,1,1):rgb(0,0,0)}); }
+      else pg.drawRectangle({...r,color:a.kind==="white"?(a.c&&/^#[0-9a-f]{6}$/i.test(a.c)?hexRgb(a.c):rgb(1,1,1)):rgb(0,0,0)}); }
     else if(a.t==="path"){ for(let k=1;k<a.pts.length;k++){ const [x1,y1]=P(...a.pts[k-1]),[x2,y2]=P(...a.pts[k]); pg.drawLine({start:{x:x1,y:y1},end:{x:x2,y:y2},thickness:a.lw*f,color:hexRgb(a.c),lineCap:LineCapStyle.Round}); } }
-    else if(a.t==="text"){ if(!a.txt.trim()) continue; const [x,y]=P(a.x,a.y); await drawAny(doc,pg,font,a.txt,{x,y,size:a.s*f,color:a.c,rotate:rot}); }
+    else if(a.t==="text"){ if(!a.txt.trim()) continue; const [x,y]=P(a.x,a.y), ff=typeof font==="function"?await font(a.f):font; await drawAny(doc,pg,ff,a.txt,{x,y,size:a.s*f,color:a.c,rotate:rot,weight:/Bold/.test(a.f||"")?700:400}); }
     else if(a.t==="img"){ let im=embedded.get(a.img); if(!im){ im=a.img.png?await doc.embedPng(a.img.bytes):await doc.embedJpg(a.img.bytes); embedded.set(a.img,im); } pg.drawImage(im,box(a.x,a.y,a.w,a.h)); }
   }
 }
 async function edApply(p){
   const pagesWith=Object.keys(ED.ann).filter(k=>ED.ann[k].length).map(Number); if(!pagesWith.length) throw new Error("Add at least one edit to a page first.");
-  const it=pdfOne(), doc=await loadLib(it.buf), font=await doc.embedFont(StandardFonts.Helvetica), embedded=new Map();
-  for(const pn of pagesWith){ p(`Applying edits to page ${pn}`,pagesWith.indexOf(pn)/pagesWith.length);
-    const v=(await ED.doc.getPage(pn)).getViewport({scale:1});
-    await drawAnns(doc,doc.getPage(pn-1),ED.ann[pn],(x,y)=>v.convertToPdfPoint(x,y),1,font,embedded,-v.rotation); }
-  return out1(baseName(it.file.name)+"_edited.pdf",pdfBlob(await doc.save()),`Edits applied to ${pagesWith.length} page${pagesWith.length>1?"s":""}.`);
+  const it=pdfOne();
+  const build=async strip=>{ const doc=await loadLib(it.buf), fonts={}, font=async k=>{ k=StandardFonts[k]?k:"Helvetica"; return fonts[k]||(fonts[k]=await doc.embedFont(StandardFonts[k])); }, embedded=new Map(), boxesBy={}; let removed=0;
+    for(const pn of pagesWith){ p(`Applying edits to page ${pn}`,.1+.6*pagesWith.indexOf(pn)/pagesWith.length);
+      const v=(await ED.doc.getPage(pn)).getViewport({scale:1}), page=doc.getPage(pn-1), list=ED.ann[pn], srcs=list.filter(a=>a.t==="rect"&&a.kind==="white"&&a.src), skip=new Set();
+      const boxes=srcs.map(a=>{ const [x0,y0]=v.convertToPdfPoint(a.x,a.y),[x1,y1]=v.convertToPdfPoint(a.x+a.w,a.y+a.h); return {x0:Math.min(x0,x1),x1:Math.max(x0,x1),y0:Math.min(y0,y1),y1:Math.max(y0,y1)}; });
+      const texts=list.filter(a=>a.t==="text"&&a.orig); boxesBy[pn]=srcs.map((a,i)=>({x:a.x,y:a.y,w:a.w,h:a.h,orig:(texts[i]&&texts[i].orig||"").trim(),now:(texts[i]&&texts[i].txt||"").trim()})).filter(b=>b.orig&&b.orig!==b.now);
+      if(strip&&srcs.length){ try{ const hit=stripTextIn(doc,page,boxes); if(hit) hit.forEach((h,k)=>{ if(h.removed){ removed++; if(!h.unknown&&!hit.blind) skip.add(srcs[k]); } }); }catch(e){ console.warn(e); } }
+      await drawAnns(doc,page,list.filter(a=>!skip.has(a)),(x,y)=>v.convertToPdfPoint(x,y),1,font,embedded,-v.rotation); }
+    return {bytes:await doc.save(),removed,boxesBy}; };
+  const leftovers=async r=>{ let n=0; const d=await openPdfjs(r.bytes);
+    try{ for(const pn of Object.keys(r.boxesBy)){ const bs=r.boxesBy[pn]; if(!bs.length) continue; const pg=await d.getPage(+pn), v1=pg.getViewport({scale:1}), tc=await pg.getTextContent();
+        for(const t of tc.items){ const s=(t.str||"").trim(); if(!s) continue; const tx=pdfjsLib.Util.transform(v1.transform,t.transform), cx=tx[4]+t.width/2, cy=tx[5]-Math.hypot(tx[2],tx[3])*.35;
+          if(bs.some(b=>cx>=b.x&&cx<=b.x+b.w&&cy>=b.y&&cy<=b.y+b.h&&(b.orig.includes(s)||s.includes(b.orig))&&!b.now.includes(s))) n++; } } }
+    finally{ await d.destroy(); } return n; };
+  let r=await build(true), note="";
+  if(Object.values(r.boxesBy).some(b=>b.length)){ p("Checking the old wording is gone",.8);
+    if(await leftovers(r)){ r=await build(false); note=" The old wording is covered on the page, but this PDF stores it in a way Folio can't rewrite, so a text search may still find it."; }
+    else note=" The old wording was removed from the file, not just covered."; }
+  return out1(baseName(it.file.name)+"_edited.pdf",pdfBlob(r.bytes),`Edits applied to ${pagesWith.length} page${pagesWith.length>1?"s":""}.${note}`);
 }
 async function signApply(p){
   const pages=Object.keys(ED.ann).filter(k=>ED.ann[k].length).map(Number);
@@ -2024,15 +2480,29 @@ async function signApply(p){
 }
 async function edRedact(p){
   const red=new Set(Object.keys(ED.ann).filter(k=>ED.ann[k].length).map(Number)); if(!red.size) throw new Error("Drag at least one box over the content to remove, or use Redact all matches.");
-  const it=pdfOne(), src=await loadLib(it.buf), out=await PDFDocument.create(), sc=2.2;
+  const it=pdfOne(), src=await loadLib(it.buf), out=await PDFDocument.create(), sc=2.2, font=await out.embedFont(StandardFonts.Helvetica), boxesBy={}; let kept=0, nBoxes=0;
+  const words=(t,v1)=>{ const tx=pdfjsLib.Util.transform(v1.transform,t.transform), h=Math.hypot(tx[2],tx[3]), cw=t.width/Math.max(1,t.str.length), ws=[]; if(Math.abs(tx[1])>Math.abs(tx[0])*.2) return {ws,flat:false};
+    const re=/\S+/g; let m; while((m=re.exec(t.str))) ws.push({s:m[0],x:tx[4]+cw*m.index,w:cw*m[0].length,y:tx[5]-h*.9,h:h*1.15,base:tx[5],size:h}); return {ws,flat:true}; };
+  const hits=(w,boxes)=>boxes.some(b=>w.x<b.x+b.w&&w.x+w.w>b.x&&w.y<b.y+b.h&&w.y+w.h>b.y);
   for(let i=1;i<=ED.n;i++){
     if(!red.has(i)){ const [cp]=await out.copyPages(src,[i-1]); out.addPage(cp); continue; }
-    p(`Redacting page ${i}`,i/ED.n);
+    p(`Redacting page ${i}`,i/ED.n*.85);
     const pg=await ED.doc.getPage(i), v1=pg.getViewport({scale:1}), vp=pg.getViewport({scale:sc}), c=document.createElement("canvas"); c.width=Math.ceil(vp.width); c.height=Math.ceil(vp.height);
     const ctx=c.getContext("2d"); ctx.fillStyle="#fff"; ctx.fillRect(0,0,c.width,c.height); await pg.render({canvasContext:ctx,viewport:vp}).promise;
-    ctx.fillStyle="#000"; ED.ann[i].forEach(a=>{ const b=annBox(a); ctx.fillRect(b.x*sc,b.y*sc,b.w*sc,b.h*sc); });
-    await rasterPage(out,c,v1.width,v1.height,.9); c.width=c.height=0; await tick(); }
-  return out1(baseName(it.file.name)+"_redacted.pdf",pdfBlob(await out.save()),`${red.size} page${red.size>1?"s":""} redacted. Covered content is permanently removed.`);
+    const boxes=ED.ann[i].map(annBox); boxesBy[i]={boxes,h:v1.height}; nBoxes+=boxes.length;
+    ctx.fillStyle="#000"; boxes.forEach(b=>ctx.fillRect(b.x*sc,b.y*sc,b.w*sc,b.h*sc));
+    await rasterPage(out,c,v1.width,v1.height,.9); c.width=c.height=0; const po=out.getPage(out.getPageCount()-1);
+    try{ const tc=await pg.getTextContent(); for(const t of tc.items){ if(!t.str||!t.str.trim()) continue; const {ws}=words(t,v1);
+        for(const w of ws){ if(hits(w,boxes)||!canEncode(font,w.s)) continue; let size=Math.max(2,w.size); const nat=font.widthOfTextAtSize(w.s,size); if(nat>0) size=Math.max(2,Math.min(size*1.5,size*w.w/nat));
+          po.drawText(w.s,{x:w.x,y:v1.height-w.base,size,font,opacity:0}); kept++; } } }catch(e){}
+    await tick(); }
+  const bytes=await out.save();
+  p("Checking the saved file",.92); let leaks=0; const chk=await openPdfjs(bytes);
+  try{ for(const i of red){ const pg=await chk.getPage(i), v1=pg.getViewport({scale:1}), tc=await pg.getTextContent();
+      for(const t of tc.items){ if(!t.str||!t.str.trim()) continue; const {ws,flat}=words(t,v1); if(!flat){ leaks++; continue; } ws.forEach(w=>{ if(hits({...w,x:w.x+w.w*.15,w:w.w*.7},boxesBy[i].boxes)) leaks++; }); } } }
+  finally{ await chk.destroy(); }
+  if(leaks) throw new Error("The safety check found text that wasn't removed, so nothing was saved. Please report this file to the developer.");
+  return out1(baseName(it.file.name)+"_redacted.pdf",pdfBlob(bytes),`${red.size} page${red.size>1?"s":""} redacted. Verified: the saved file has no text under any of the ${nBoxes} black box${nBoxes>1?"es":""}${kept?`, and ${kept.toLocaleString()} other word${kept>1?"s stay":" stays"} searchable`:""}. Metadata and bookmarks were removed too.`);
 }
 
 /* signature tray: drag onto the page, or tap the page */
@@ -2167,7 +2637,7 @@ function setupSig(){
 }
 
 /* ---------- run ---------- */
-let lastResults=[], running=false, runVisible=true;
+let lastResults=[], running=false, runVisible=true, runStop=false;
 function live(text){ const el=$("results"); if(!el.classList.contains("live")||el.hidden){ el.className="results live"; el.innerHTML=`<div class="res-head"><span class="spin" style="border-color:var(--accent-soft);border-top-color:var(--accent);width:26px;height:26px" aria-hidden="true"></span><div><h3>Working…</h3></div></div><div class="textprev" id="liveT"></div>`; el.hidden=false; } $("liveT").textContent=text; }
 function setBusy(b){
   const r=$("run"); r.classList.toggle("busy",b);
@@ -2177,8 +2647,8 @@ function setBusy(b){
 $("run").onclick=async()=>{
   const t=cur; if(running||!t) return; if(proNeeded(t)){ openPro(PRO.tools.includes(t.id)?`${t.name} is part of Folio Pro.`:`Processing ${items.length} files at once is part of Folio Pro. One file at a time stays free.`); return; } $("err").hidden=true; $("results").hidden=true; closePV();
   if(t.plain){ const enc=items.find(x=>x.enc); if(enc){ showErr(`${enc.file.name} is password-protected. Open it with Unlock PDF first, then come back.`); return; } }
-  running=true; setBusy(true); $("prog").hidden=false;
-  const p=(m,f)=>{ $("progT").textContent=m; const v=Math.round(Math.min(1,f||0)*100); $("barI").style.width=v+"%"; $("progPct").textContent=v+"%"; };
+  running=true; runStop=false; setBusy(true); $("prog").hidden=false;
+  const p=(m,f)=>{ if(runStop) throw CANCELLED; $("progT").textContent=m; const v=Math.round(Math.min(1,f||0)*100); $("barI").style.width=v+"%"; $("progPct").textContent=v+"%"; };
   p("Starting…",0); await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,16)));
   let lt=0; const liveT=text=>{ const now=Date.now(); if(now-lt<120) return; lt=now; live(text); };
   const o=getOpts(); saveOpts(t);
@@ -2187,16 +2657,17 @@ $("run").onclick=async()=>{
     if(t.batch&&items.length>1){ const all=items, files=[], fails=[];
       for(let k=0;k<all.length;k++){ items=[all[k]];
         try{ const r=await t.run((m,f)=>p(`File ${k+1} of ${all.length}: ${m}`,(k+(f||0))/all.length),o,()=>{}); files.push(...r.files); }
-        catch(e){ fails.push(`${all[k].file.name}: ${e.message}`); } finally{ items=all; }
+        catch(e){ if(e===CANCELLED) throw e; fails.push(`${all[k].file.name}: ${e.message}`); } finally{ items=all; }
         await tick(); }
       if(!files.length) throw new Error(fails.join(" · "));
       res={files,sum:`${all.length-fails.length} of ${all.length} files processed.${fails.length?" Skipped: "+fails.join(" · "):""}`,batch:true};
     } else res=await t.run(p,o,liveT);
     p("Done",1); lastResults=res.files; showResults(res);
   }
-  catch(e){ console.error(e); $("results").hidden=true; showErr(e&&e.message?e.message:"Something went wrong while processing this file."); }
+  catch(e){ $("results").hidden=true; if(e===CANCELLED){ toast(CANCELLED.message); } else { console.error(e); showErr(e&&e.message?e.message:"Something went wrong while processing this file."); } }
   finally{ running=false; setBusy(false); renderFiles(); setTimeout(()=>{ if(!running) $("prog").hidden=true; },700); }
 };
+$("progX").onclick=()=>{ if(running){ runStop=true; $("progT").textContent="Stopping…"; } };
 function showErr(m){ const el=$("err"); el.textContent=m; el.hidden=false; if(cur) setStep(items.length?2:1); el.scrollIntoView({block:"nearest",behavior:REDUCE.matches?"auto":"smooth"}); }
 function chainTargets(files){
   const pdfs=files.filter(x=>/\.pdf$/i.test(x.name)), imgs=files.filter(x=>/\.(png|jpe?g)$/i.test(x.name));
@@ -2206,14 +2677,21 @@ function chainTargets(files){
 }
 const NEXT={merge:["compress","numbers","bookmarks","sign"],compress:["sign","protect","merge","numbers"],img2pdf:["compress","ocr","merge","sign"],word2pdf:["sign","compress","watermark","protect"],xls2pdf:["compress","merge","sign","numbers"],sign:["compress","protect","merge","flatten"],edit:["sign","compress","protect","numbers"],ocr:["compress","pdf2word","sign","merge"],pdf2img:["img2pdf"],_:["compress","sign","watermark","numbers","protect","merge"]};
 let chainFiles=[];
+const canShareFiles=()=>{ try{ if(window.FolioAndroid&&FolioAndroid.share) return true; return !window.FolioAndroid&&!!navigator.canShare&&navigator.canShare({files:[new File(["x"],"x.pdf",{type:"application/pdf"})]}); }catch(e){ return false; } };
+function sizeLine(res,f){ if(res.batch||!cur||cur.id==="compress"||items.length!==1||f.length!==1||!/\.pdf$/i.test(f[0].name)||!/\.pdf$/i.test(items[0].file.name)) return "";
+  const a=items[0].file.size, b=f[0].blob.size, d=Math.round((1-b/a)*100); return `<p class="sizes">${fmtBytes(a)} → ${fmtBytes(b)}${Math.abs(d)>=1?` (${d>0?d+"% smaller":(-d)+"% larger"})`:""}</p>`; }
+async function androidHand(blob,name,how){ const id=FolioAndroid.begin(name,blob.type||"application/octet-stream"); const buf=new Uint8Array(await blob.arrayBuffer()), CH=512*1024;
+  for(let o=0;o<buf.length;o+=CH){ let s=""; const part=buf.subarray(o,o+CH); for(let i=0;i<part.length;i+=8192) s+=String.fromCharCode.apply(null,part.subarray(i,i+8192)); FolioAndroid.append(id,btoa(s)); }
+  const r=how==="share"?FolioAndroid.share(id):FolioAndroid.saveAs(id); if(r&&r!=="ok") toast(r,"err"); return r; }
+window.folioToast=m=>toast(m);
 function showResults(res){ try{ if(window.FolioAds&&!PRO.owned) FolioAds.jobDone(); }catch(e){}
   const f=res.files, el=$("results"); el.className="results";
   if(!f.length){ showErr("Nothing was produced. Check the page selection."); return; }
   const total=f.reduce((s,x)=>s+x.blob.size,0), aiTool=cur&&cur.ai, ch=res.locked?null:chainTargets(f); chainFiles=ch?ch.files:[];
   const chips=ch?(NEXT[cur.id]||NEXT._).filter(id=>ch.tools.some(t=>t.id===id)).slice(0,4):[];
-  el.innerHTML=`<div class="res-head"><span class="check" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></span><div><h3>Ready</h3><p class="sum">${esc(res.sum||"")}</p></div></div>`+
+  el.innerHTML=`<div class="res-head"><span class="check" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg></span><div><h3>Ready</h3><p class="sum">${esc(res.sum||"")}</p>${sizeLine(res,f)}</div></div>`+
     `<div class="outs">`+(f.length>2||(f.length>1&&!aiTool)?`<div class="out zip">${fileBadge("all.zip")}<span class="nm">All ${f.length} files as one ZIP</span><span class="sz">${fmtBytes(total)}</span><button class="dl primary" type="button" data-zip>Download ZIP</button></div>`:"")+
-    f.map((x,i)=>`<div class="out">${fileBadge(x.name)}<span class="nm">${esc(x.name)}</span><span class="sz">${fmtBytes(x.blob.size)}</span><button class="dl${f.length===1||(i===0&&aiTool&&f.length<3)?" primary":""}" type="button" data-dl="${i}">Download</button></div>`).join("")+`</div>`+
+    f.map((x,i)=>`<div class="out">${fileBadge(x.name)}<span class="nm">${esc(x.name)}</span><span class="sz">${fmtBytes(x.blob.size)}</span>${canShareFiles()?`<button class="dl" type="button" data-share="${i}">Share</button>`:""}${window.FolioAndroid&&FolioAndroid.saveAs?`<button class="dl" type="button" data-saveas="${i}">Save to…</button>`:""}<button class="dl${f.length===1||(i===0&&aiTool&&f.length<3)?" primary":""}" type="button" data-dl="${i}">Download</button></div>`).join("")+`</div>`+
     (ch?`<div class="next"><span class="lbl">Keep going</span>${chips.map(id=>{ const t=TOOLS.find(x=>x.id===id); return `<button type="button" class="nchip" data-next="${id}" style="${gc(t.g)}">${sheetHtml(t,"mini")}${esc(t.name)}</button>`; }).join("")}<span class="chain"><select id="chainSel" aria-label="Another tool">${ch.tools.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select><button class="dl" type="button" data-chain>Go</button></span></div>`:"")+
     `<div class="pv" id="pvHost" hidden><div class="pvpair"><figure id="pvBF"><figcaption>Before</figcaption><div id="pvB"></div></figure><figure><figcaption>After</figcaption><div id="pvA"></div></figure></div><div class="edbar"><button class="iconbtn" type="button" id="pvPrev" aria-label="Previous page">‹</button><span class="mono" id="pvPg"></span><button class="iconbtn" type="button" id="pvNext" aria-label="Next page">›</button></div></div>`+
     (res.html?`<div class="textprev diff">${res.html}</div>`:res.preview?`<div class="textprev${res.code?" code":""}" id="prevT"></div>`:"");
@@ -2249,6 +2727,8 @@ $("results").addEventListener("click",async e=>{
   if(e.target.closest("#pvNext")&&PV&&PV.page<PV.after.numPages){ PV.page++; drawPV(); return; }
   const nx=e.target.closest("[data-next]"); if(nx){ chainTo(nx.dataset.next); return; }
   if(e.target.closest("[data-chain]")){ chainTo($("chainSel").value); return; }
+  const sa=e.target.closest("[data-saveas]"); if(sa){ const x=lastResults[+sa.dataset.saveas]; await androidHand(x.blob,x.name,"saveas"); return; }
+  const sh=e.target.closest("[data-share]"); if(sh){ const x=lastResults[+sh.dataset.share]; if(window.FolioAndroid&&FolioAndroid.share){ await androidHand(x.blob,x.name,"share"); return; } try{ await navigator.share({files:[new File([x.blob],x.name,{type:x.blob.type||"application/octet-stream"})],title:x.name}); }catch(er){ if(er&&er.name!=="AbortError") toast("Sharing did not work. Download the file instead."); } return; }
   const b=e.target.closest("[data-dl],[data-zip]"); if(!b) return;
   if(b.hasAttribute("data-zip")){ b.disabled=true; b.textContent="Zipping…";
     const z=new JSZip(), used=new Set(); lastResults.forEach(x=>{ let n=x.name, k=2; while(used.has(n)) n=x.name.replace(/(\.[^.]+)$/,`_${k++}$1`); used.add(n); z.file(n,x.blob); });
@@ -2401,6 +2881,7 @@ const ICONS={
  erase:`<path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 21"/><path d="M22 21H7M5 11l9 9"/>`,
  undo:`<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-1"/>`, sign:`<path d="M3 17c3 0 4-8 7-8 2 0 0 7 3 7 2 0 2-3 4-3 1 0 2 1 4 1"/><path d="M3 21h18"/>`,
  info:`<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>`, speak:`<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>`,
+ split:`<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/>`, flat:`<path d="M3 7c3-3 6 3 9 0s6 3 9 0"/><path d="M3 13h18M3 18h18"/>`,
  page:`<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>`
 };
 const icon=n=>`<svg viewBox="0 0 24 24" ${P} aria-hidden="true">${ICONS[n]||""}</svg>`;
@@ -2507,12 +2988,57 @@ function filtered(c,f){
   if(f==="orig") return c; const W=c.width,H=c.height, o=document.createElement("canvas"); o.width=W; o.height=H; const ox=o.getContext("2d"); ox.drawImage(c,0,0);
   const id=ox.getImageData(0,0,W,H), d=id.data, L=grayOf(d,W*H), M=bgMap(L,W,H);
   let sr=0,sg=0,sb=0,sl=0; for(let y=0;y<H;y+=3) for(let x=0;x<W;x+=3){ const i=y*W+x, bg=bgAt(M,x,y); if(L[i]>bg*.9){ const j=i*4; sr+=d[j]; sg+=d[j+1]; sb+=d[j+2]; sl+=L[i]; } }
-  const gr=sr?Math.min(1.35,sl/sr):1, gg=sg?Math.min(1.35,sl/sg):1, gb=sb?Math.min(1.35,sl/sb):1;
+  const gr=sr?Math.min(1.35,sl/sr):1, gg=sg?Math.min(1.35,sl/sg):1, gb=sb?Math.min(1.35,sl/sb):1, FM=fingerMask(d,L,W,H,M);
   for(let y=0,i=0,j=0;y<H;y++){ for(let x=0;x<W;x++,i++,j+=4){ const bg=Math.max(70,bgAt(M,x,y));
+      if(FM&&FM[i]){ d[j]=d[j+1]=d[j+2]=255; continue; }
       if(f==="bw"){ const r=L[i]/bg, t=Math.min(1,Math.max(0,(r-.62)/.2)); d[j]=d[j+1]=d[j+2]=255*t; continue; }
       const k=250/bg; let r=Math.min(255,d[j]*k*gr), g=Math.min(255,d[j+1]*k*gg), b=Math.min(255,d[j+2]*k*gb);
       if(f==="gray"){ const v=CURVE[(r*77+g*150+b*29)>>8]; d[j]=d[j+1]=d[j+2]=v; } else { d[j]=CURVE[r|0]; d[j+1]=CURVE[g|0]; d[j+2]=CURVE[b|0]; } } }
   ox.putImageData(id,0,0); return o; }
+/* Fingers holding the page: skin-coloured blobs that touch the edge of the page, darker than the paper. */
+function fingerMask(d,L,W,H,M){ const m=new Uint8Array(W*H); let n=0;
+  for(let y=0,i=0;y<H;y++) for(let x=0;x<W;x++,i++){ const j=i*4, r=d[j], g=d[j+1], b=d[j+2];
+    const cr=128+.5*r-.4187*g-.0813*b, cb=128-.1687*r-.3313*g+.5*b;
+    if(cr>=137&&cr<=180&&cb>=77&&cb<=124&&r>g&&g>=b*.85&&r-b>28&&L[i]>45&&L[i]<bgAt(M,x,y)*.93){ m[i]=1; n++; } }
+  if(n<W*H*.0015) return null;
+  const q=new Int32Array(W*H); let qh=0, qt=0, got=0; const push=i=>{ if(m[i]===1){ m[i]=2; q[qt++]=i; } };
+  for(let x=0;x<W;x++){ push(x); push((H-1)*W+x); } for(let y=0;y<H;y++){ push(y*W); push(y*W+W-1); }
+  while(qh<qt){ const i=q[qh++]; got++; const x=i%W; if(x>0) push(i-1); if(x<W-1) push(i+1); if(i>=W) push(i-W); if(i<W*(H-1)) push(i+W); }
+  if(got<W*H*.0015||got>W*H*.09) return null;
+  const out=new Uint8Array(W*H), R=Math.max(2,Math.round(Math.max(W,H)/500));
+  for(let i=0;i<W*H;i++){ if(m[i]!==2) continue; const x=i%W, y=(i/W)|0; for(let dy=-R;dy<=R;dy++){ const yy=y+dy; if(yy<0||yy>=H) continue; for(let dx=-R;dx<=R;dx++){ const xx=x+dx; if(xx>=0&&xx<W) out[yy*W+xx]=1; } } }
+  return out; }
+/* Curved book pages: measure how far each strip of text lines sits above or below the middle strip, then pull the lines straight. */
+function dewarp(c){ const W=c.width, H=c.height, k=Math.min(1,900/Math.max(W,H)), sw=Math.round(W*k), sh=Math.round(H*k), s=document.createElement("canvas"); s.width=sw; s.height=sh; s.getContext("2d").drawImage(c,0,0,sw,sh);
+  const L=grayOf(s.getContext("2d").getImageData(0,0,sw,sh).data,sw*sh), M=bgMap(L,sw,sh), dark=new Uint8Array(sw*sh);
+  for(let y=0,i=0;y<sh;y++) for(let x=0;x<sw;x++,i++) dark[i]=L[i]<bgAt(M,x,y)*.72?1:0;
+  const S=12, B=3, cs=Math.floor(sw/S), bh=Math.floor(sh/B), D=Math.max(3,Math.round(sh*.012)), ref=S>>1, fits=[];
+  const prof=(st,y0,y1)=>{ const p=new Float32Array(y1-y0); for(let y=y0;y<y1;y++){ let n=0; const r=y*sw+st*cs; for(let x=0;x<cs;x++) n+=dark[r+x]; p[y-y0]=n; } return p; };
+  const ncc=(P,Q,d,y0,y1,ya)=>{ let sp=0,sq=0,spp=0,sqq=0,spq=0,n=0; for(let y=y0;y<y1;y++){ const yy=y+d; if(yy<ya||yy-ya>=P.length) continue; const a=P[yy-ya], b=Q[y-ya]; sp+=a; sq+=b; spp+=a*a; sqq+=b*b; spq+=a*b; n++; }
+    if(n<10) return -1; const cv=spq-sp*sq/n, va=spp-sp*sp/n, vb=sqq-sq*sq/n; return va>1&&vb>1?cv/Math.sqrt(va*vb):-1; };
+  for(let b=0;b<B;b++){ const y0=b*bh, y1=b===B-1?sh:(b+1)*bh, ya=Math.max(0,y0-D*S), yb=Math.min(sh,y1+D*S), P={}, pts=[{x:(ref+.5)*cs,d:0,w:2}]; for(let st=0;st<S;st++) P[st]=prof(st,ya,yb);
+    for(const dir of [-1,1]){ let acc=0; for(let st=ref+dir;st>=0&&st<S;st+=dir){ let best=-1, bd=0; for(let d=-D;d<=D;d++){ const v=ncc(P[st],P[st-dir],d,y0,y1,ya); if(v>best){ best=v; bd=d; } }
+        if(best<.4) break; acc+=bd; pts.push({x:(st+.5)*cs,d:acc,w:best}); } }
+    if(pts.length<4){ fits.push(null); continue; }
+    let s0=0,s1=0,s2=0,s3=0,s4=0,t0=0,t1=0,t2=0; for(const p of pts){ const x=p.x/sw-.5, w=p.w; s0+=w; s1+=w*x; s2+=w*x*x; s3+=w*x*x*x; s4+=w*x*x*x*x; t0+=w*p.d; t1+=w*p.d*x; t2+=w*p.d*x*x; }
+    const A=[[s0,s1,s2],[s1,s2,s3],[s2,s3,s4]], v=[t0,t1,t2], det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]), dA=det(A);
+    if(Math.abs(dA)<1e-9){ fits.push(null); continue; } const col=j=>A.map((r,i)=>r.map((x,c)=>c===j?v[i]:x));
+    const xs=pts.map(p=>p.x/sw-.5); fits.push({c:[det(col(0))/dA,det(col(1))/dA,det(col(2))/dA],lo:Math.min(...xs)-.06,hi:Math.max(...xs)+.06,yc:(y0+y1)/2/sh}); }
+  const ok=fits.filter(Boolean); if(!ok.length) return {c,changed:false};
+  const ev=(f,xn)=>{ const x=Math.min(f.hi,Math.max(f.lo,xn)); return f.c[0]+f.c[1]*x+f.c[2]*x*x; };
+  let mx=0; for(const f of ok) for(let t=0;t<=20;t++) mx=Math.max(mx,Math.abs(ev(f,t/20-.5)));
+  if(mx<1.5) return {c,changed:false};
+  const sd=c.getContext("2d",{willReadFrequently:true}).getImageData(0,0,W,H).data, o=document.createElement("canvas"); o.width=W; o.height=H; const oc=o.getContext("2d"), od=oc.createImageData(W,H), op=od.data;
+  const dcol=ok.map(f=>{ const a=new Float32Array(W); for(let x=0;x<W;x++) a[x]=ev(f,x/W-.5)/k; return a; }), ycs=ok.map(f=>f.yc*H);
+  for(let y=0;y<H;y++){ let i0=0; while(i0<ycs.length-1&&y>ycs[i0+1]) i0++; const i1=Math.min(ycs.length-1,i0+1), t=i1===i0?0:Math.min(1,Math.max(0,(y-ycs[i0])/(ycs[i1]-ycs[i0])));
+    for(let x=0;x<W;x++){ const dy=dcol[i0][x]*(1-t)+dcol[i1][x]*t, sy=Math.min(H-1.001,Math.max(0,y+dy)), y0=sy|0, fy=sy-y0, a=(y0*W+x)*4, b2=a+W*4, j=(y*W+x)*4;
+      op[j]=sd[a]*(1-fy)+sd[b2]*fy; op[j+1]=sd[a+1]*(1-fy)+sd[b2+1]*fy; op[j+2]=sd[a+2]*(1-fy)+sd[b2+2]*fy; op[j+3]=255; } }
+  oc.putImageData(od,0,0); return {c:o,changed:true,shift:mx/k}; }
+/* Where a two-page spread folds: the darkest column near the middle. */
+function gutterX(c){ const W=c.width, H=c.height, k=Math.min(1,600/W), sw=Math.round(W*k), sh=Math.round(H*k), s=document.createElement("canvas"); s.width=sw; s.height=sh; s.getContext("2d").drawImage(c,0,0,sw,sh);
+  const L=grayOf(s.getContext("2d").getImageData(0,0,sw,sh).data,sw*sh), col=new Float32Array(sw); for(let x=0;x<sw;x++){ let t=0; for(let y=0;y<sh;y++) t+=L[y*sw+x]; col[x]=t/sh; }
+  const sm=x=>{ let t=0,n=0; for(let d=-2;d<=2;d++){ const q=x+d; if(q>=0&&q<sw){ t+=col[q]; n++; } } return t/n; }, med=[...col].sort((a,b)=>a-b)[sw>>1];
+  let bx=sw>>1, bv=1e9; for(let x=Math.round(sw*.35);x<=Math.round(sw*.65);x++){ const v=sm(x); if(v<bv){ bv=v; bx=x; } } return bv<med*.95?Math.round(bx/k):W>>1; }
 function scaledCopy(src,max){ const k=Math.min(1,max/Math.max(src.width,src.height)), c=document.createElement("canvas"); c.width=Math.round(src.width*k); c.height=Math.round(src.height*k); c.getContext("2d").drawImage(src,0,0,c.width,c.height); return c; }
 
 /* ================= SCANNER ================= */
@@ -2562,7 +3088,7 @@ async function addPage(img,quad){ const p={img,quad,rot:0,filter:SC.filter}; awa
 function fullQuad(img){ return [[0,0],[img.width,0],[img.width,img.height],[0,img.height]]; }
 async function processPage(p,keepWarp){
   if(!keepWarp||!p.warp) p.warp=warp(p.img,p.quad||fullQuad(p.img),2200);
-  await nap(0); p.out=filtered(rotated(p.warp,p.rot),p.filter);
+  await nap(0); let base=rotated(p.warp,p.rot); if(p.flat){ const r=dewarp(base); base=r.c; p.flatOk=r.changed; } p.out=filtered(base,p.filter);
   const t=scaledCopy(p.out,220); p.thumb=t.toDataURL("image/jpeg",.7); p.big=null; }
 function doneThumb(){ const n=SC.pages.length, b=el("scDone"); b.hidden=!n; el("scCount").textContent=n; if(n) el("scDoneImg").src=SC.pages[n-1].thumb; if(SC.view==="cam") el("scTitle").textContent=n?`Scan · ${n} page${n>1?"s":""}`:"Scan"; }
 async function importImgs(files){
@@ -2576,7 +3102,7 @@ function drawReview(){ const p=SC.pages[SC.cur]; if(!p){ scView("cam"); return; 
   if(!p.big) p.big=p.out.toDataURL("image/jpeg",.85); el("scBig").src=p.big;
   el("scFilt").innerHTML=FILTERS.map(([k,n])=>`<button type="button" data-f="${k}" class="${p.filter===k?"on":""}">${n}</button>`).join("");
   el("scStrip").innerHTML=SC.pages.map((q,i)=>`<button type="button" data-i="${i}" class="${i===SC.cur?"on":""}" aria-label="Page ${i+1}"><img src="${q.thumb}" alt=""><span>${i+1}</span></button>`).join("")+`<button type="button" class="add" data-add aria-label="Add page">${icon("plus")}</button>`;
-  el("scLeft").disabled=SC.cur===0; el("scRight").disabled=SC.cur===SC.pages.length-1;
+  el("scLeft").disabled=SC.cur===0; el("scRight").disabled=SC.cur===SC.pages.length-1; el("scFlat").classList.toggle("on",!!p.flat); el("scFlat").setAttribute("aria-pressed",!!p.flat);
   el("scTitle").textContent=`Page ${SC.cur+1} of ${SC.pages.length}`;
   const on=el("scStrip").querySelector(".on"); if(on) on.scrollIntoView({block:"nearest",inline:"center"}); }
 /* crop */
@@ -2599,16 +3125,24 @@ function cropEvents(){ const sv=el("scCropSvg"); let drag=-1;
 async function cropDone(){ const p=CR.p; if(polyArea(CR.q)<p.img.width*p.img.height*.02){ toast("That area is too small. Drag the corners out to the page edges.","err"); return; }
   p.quad=orderQuad(CR.q); busy("scBusy",true,"Straightening…"); await frame(); try{ await processPage(p); } finally{ busy("scBusy",false); } scView("rev"); }
 /* save */
-async function buildPdf(){ const q=+el("scQ").value, size=el("scSize").value, out=await PDFDocument.create();
-  for(let i=0;i<SC.pages.length;i++){ el("scBusyT").textContent=`Building page ${i+1} of ${SC.pages.length}…`; await nap(0);
-    const p=SC.pages[i], img=await out.embedJpg(new Uint8Array(await (await blobOf(p.out,"image/jpeg",q)).arrayBuffer()));
+async function buildPdf(){ const q=+el("scQ").value, size=el("scSize").value, out=await PDFDocument.create(), ocr=el("scOcrOn").checked, n=SC.pages.length; let tw=null, font=null, skipped=0;
+  if(ocr){ el("scBusyT").textContent="Getting text reading ready…"; try{ tw=await tessWorker(el("scLang").value,m=>{ el("scBusyT").textContent=m+"…"; }); font=await out.embedFont(StandardFonts.Helvetica); }
+    catch(e){ toast("Text reading couldn't start here, so the PDF is saved without searchable text.","err"); tw=null; } }
+  try{
+  for(let i=0;i<n;i++){ el("scBusyT").textContent=`Building page ${i+1} of ${n}…`; await nap(0);
+    const p=SC.pages[i], bw=p.filter==="bw", img=bw?null:await out.embedJpg(new Uint8Array(await (await blobOf(p.out,"image/jpeg",q)).arrayBuffer()));
     let pw,ph; if(size==="auto"){ const k=72/200; pw=p.out.width*k; ph=p.out.height*k; const m=Math.max(pw,ph); if(m>1190){ pw*=1190/m; ph*=1190/m; } if(Math.max(pw,ph)<500){ const f=842/Math.max(pw,ph); pw*=f; ph*=f; } }
     else { const [a,b]=SIZES[size]; [pw,ph]=p.out.width>p.out.height?[b,a]:[a,b]; }
-    const pg=out.addPage([pw,ph]), s=Math.min(pw/p.out.width,ph/p.out.height), w=p.out.width*s, h=p.out.height*s; pg.drawImage(img,{x:(pw-w)/2,y:(ph-h)/2,width:w,height:h}); }
+    const pg=out.addPage([pw,ph]), s=Math.min(pw/p.out.width,ph/p.out.height), w=p.out.width*s, h=p.out.height*s, ox=(pw-w)/2, oy=(ph-h)/2;
+    if(bw) drawXObj(pg,bitsImage(out,p.out),ox,oy,w,h); else pg.drawImage(img,{x:ox,y:oy,width:w,height:h});
+    if(tw){ el("scBusyT").textContent=`Reading text on page ${i+1} of ${n}…`; const {data}=await tw.recognize(p.out);
+      skipped+=hiddenLines(pg,font,tessLines(data,p.out.width,p.out.height).map(l=>({...l,x:(ox+l.x*w)/pw,y:(oy+l.y*h)/ph,w:l.w*w/pw,h:l.h*h/ph})),pw,ph); } }
+  } finally{ if(tw) try{ await tw.terminate(); }catch(e){} }
+  SC.lastOcr=ocr&&tw?{skipped}:null;
   out.setTitle(el("scName").value.trim()||"Scan"); out.setCreator("Folio Workbench by Sourabh Tilawat"); out.setProducer("Folio Workbench");
   return pdfBlob(await out.save()); }
 const scName=()=>(el("scName").value.trim()||"Scan "+stamp()).replace(/[\\/:*?"<>|]+/g,"-");
-async function savePdf(){ busy("scBusy",true,"Building PDF…"); try{ const b=await buildPdf(); el("scSave").hidden=true; await saveFile(b,scName()+".pdf"); jobDone(); } catch(e){ toast(e.message||"Couldn't build the PDF.","err"); } finally{ busy("scBusy",false); } }
+async function savePdf(){ busy("scBusy",true,"Building PDF…"); try{ const b=await buildPdf(); el("scSave").hidden=true; await saveFile(b,scName()+".pdf"); if(SC.lastOcr&&SC.lastOcr.skipped) setTimeout(()=>toast("Saved. Hindi text is readable on the page; the searchable layer covers English text."),1800); jobDone(); } catch(e){ toast(e.message||"Couldn't build the PDF.","err"); } finally{ busy("scBusy",false); } }
 async function saveJpg(){ busy("scBusy",true,"Saving images…"); try{ const q=+el("scQ").value, n=scName();
     if(SC.pages.length===1){ await saveFile(await blobOf(SC.pages[0].out,"image/jpeg",q),n+".jpg"); }
     else { const z=new JSZip(); for(let i=0;i<SC.pages.length;i++) z.file(`${n} - page ${i+1}.jpg`,await blobOf(SC.pages[i].out,"image/jpeg",q)); await saveFile(await z.generateAsync({type:"blob"}),n+".zip"); }
@@ -2627,6 +3161,13 @@ function scInit(){
   el("scStrip").onclick=e=>{ if(e.target.closest("[data-add]")){ scView("cam"); return; } const b=e.target.closest("[data-i]"); if(b){ SC.cur=+b.dataset.i; drawReview(); } };
   el("scAdd").onclick=()=>scView("cam");
   el("scCrop").onclick=()=>scView("crop");
+  el("scFlat").onclick=async()=>{ const p=SC.pages[SC.cur]; if(!p) return; p.flat=!p.flat; busy("scBusy",true,p.flat?"Flattening curved lines…":"Undoing…"); await frame(); try{ await processPage(p,true); } finally{ busy("scBusy",false); } drawReview(); if(p.flat&&!p.flatOk) toast("This page already looks flat. Flatten works on curved book pages with lines of text."); };
+  el("scSplit").onclick=async()=>{ const p=SC.pages[SC.cur]; if(!p) return; busy("scBusy",true,"Splitting into two pages…"); await frame();
+    try{ const r=rotated(p.warp,p.rot); if(r.width<r.height*.9){ toast("Split book is for photos of two facing pages side by side. Turn the page sideways first if needed."); return; }
+      const gx=gutterX(r), mk=(x0,x1)=>{ const c=document.createElement("canvas"); c.width=x1-x0; c.height=r.height; c.getContext("2d").drawImage(r,x0,0,x1-x0,r.height,0,0,x1-x0,r.height); return c; };
+      const L=mk(0,gx), R=mk(gx,r.width), np=[L,R].map(c=>({img:c,quad:fullQuad(c),warp:c,rot:0,filter:p.filter,flat:p.flat}));
+      for(const q of np) await processPage(q,true); SC.pages.splice(SC.cur,1,...np); doneThumb(); toast("Split into two pages.","ok"); }
+    finally{ busy("scBusy",false); } drawReview(); };
   el("scRot").onclick=async()=>{ const p=SC.pages[SC.cur]; p.rot=(p.rot+1)%4; busy("scBusy",true,"Rotating…"); await frame(); try{ await processPage(p,true); } finally{ busy("scBusy",false); } drawReview(); };
   el("scLeft").onclick=()=>{ const i=SC.cur; if(i>0){ [SC.pages[i-1],SC.pages[i]]=[SC.pages[i],SC.pages[i-1]]; SC.cur--; drawReview(); } };
   el("scRight").onclick=()=>{ const i=SC.cur; if(i<SC.pages.length-1){ [SC.pages[i+1],SC.pages[i]]=[SC.pages[i],SC.pages[i+1]]; SC.cur++; drawReview(); } };
@@ -2636,7 +3177,11 @@ function scInit(){
   el("scCropAll").onclick=()=>{ CR.q=fullQuad(CR.p.img); drawPoly(); };
   el("scCropOk").onclick=cropDone; cropEvents();
   el("scSaveTop").onclick=()=>el("scSaveBtn").click();
-  el("scSaveBtn").onclick=()=>{ if(!el("scName").value) el("scName").value="Scan "+stamp(); el("scOcrPro").hidden=!(typeof PRO!=="undefined"&&PRO.on&&!PRO.owned); el("scSave").hidden=false; };
+  el("scSaveBtn").onclick=()=>{ if(!el("scName").value) el("scName").value="Scan "+stamp(); el("scOcrPro").hidden=!(typeof PRO!=="undefined"&&PRO.on&&!PRO.owned);
+    el("scBwNote").hidden=!SC.pages.some(p=>p.filter==="bw"); el("scLangF").hidden=!el("scOcrOn").checked; el("scSave").hidden=false; };
+  el("scOcrOn").checked=!!store.get("scOcrOn"); el("scLang").value=store.get("scLang")||"eng";
+  el("scOcrOn").onchange=()=>{ store.set("scOcrOn",el("scOcrOn").checked); el("scLangF").hidden=!el("scOcrOn").checked; };
+  el("scLang").onchange=()=>store.set("scLang",el("scLang").value);
   el("scSaveX").onclick=()=>{ el("scSave").hidden=true; };
   el("scSave").onclick=e=>{ if(e.target===el("scSave")) el("scSave").hidden=true; };
   el("scSavePdf").onclick=savePdf; el("scSaveJpg").onclick=saveJpg; el("scOcr").onclick=()=>toTool("ocr"); el("scTools").onclick=()=>toTool("");
@@ -2662,11 +3207,12 @@ function rdHome(){ el("rdHome").hidden=false; el("rdBody").hidden=true; el("rdPw
 async function rdOpen(file,pw){
   busy("rdBusy",true,"Opening…");
   try{
-    const bytes=await file.arrayBuffer(); let doc;
+    let bytes=await file.arrayBuffer(), doc, imported=null;
     try{ doc=await pdfjsLib.getDocument({data:copyBytes(bytes),password:pw||undefined}).promise; }
     catch(e){ busy("rdBusy",false); if(e&&e.name==="PasswordException"){ RD.pendingFile=file; el("rdHome").hidden=true; el("rdBody").hidden=true; el("rdPw").hidden=false; el("rdPwWhy").textContent=e.code===2?"That password is incorrect. Try again.":`“${file.name}” is protected. Type its password to open it.`; el("rdPwIn").value=""; setTimeout(()=>el("rdPwIn").focus(),50); return; } toast("This file couldn't be opened as a PDF.","err"); return; }
+    if(!pw){ try{ const md=await doc.getMetadata(); if(md&&md.info&&md.info.Custom&&md.info.Custom.FolioAnnots){ const r=await takeFolioAnns(bytes); if(r){ const d2=await pdfjsLib.getDocument({data:copyBytes(r.bytes)}).promise; await doc.destroy(); doc=d2; bytes=r.bytes; imported=r.ann; } } }catch(e){} }
     rdClose(true); RD.doc=doc; RD.file=file; RD.bytes=bytes; RD.pw=pw||null; RD.key=file.name+"|"+file.size; RD.texts=null; RD.hits=[]; RD.hi=-1; RD.q="";
-    RD.ann=(store.get("rdAnn:"+RD.key)||[]); RD.hist=[];
+    const stored=store.get("rdAnn:"+RD.key); RD.ann=stored||imported||[]; RD.hist=[]; RD.imported=imported&&!stored?imported.length:0; if(RD.imported) RD.savedAnn=RD.imported;
     el("rdTitle").textContent=file.name; el("rdHome").hidden=true; el("rdPw").hidden=true; el("rdBody").hidden=false; el("rdTextV").hidden=true; el("rdScroll").hidden=false; el("rdTextBtn").classList.remove("on");
     ["rdPanelBtn","rdSearchBtn","rdTextBtn","rdNight","rdAnnoBtn","rdMoreBtn"].forEach(i=>el(i).hidden=false);
     el("fxRead").classList.toggle("rd-night",RD.night); el("rdNight").classList.toggle("on",RD.night);
@@ -2674,7 +3220,8 @@ async function rdOpen(file,pw){
     buildPages(); busy("rdBusy",false); RD.pageShown=0; onScroll();
     const last=(store.get("rdLast")||{})[RD.key]; if(last&&last>1&&last<=RD.pages.length){ await frame(); goPage(last-1,true); toast(`Opened at page ${last}, where you left off.`); }
     if(el("rdPanel").hidden===false) drawPanel(); remember();
-    if(RD.ann.length) toast(`${RD.ann.length} unsaved comment${RD.ann.length>1?"s":""} restored. Tap Save copy to keep them in the PDF.`);
+    if(RD.imported) toast(`${RD.imported} comment${RD.imported>1?"s":""} from your last save loaded. You can move on, delete or add to them.`);
+    else if(RD.ann.length) toast(`${RD.ann.length} unsaved comment${RD.ann.length>1?"s":""} restored. Tap Save copy to keep them in the PDF.`);
   } catch(e){ console.error(e); busy("rdBusy",false); toast(e.message||"Couldn't open this PDF.","err"); } }
 function rdClose(keep){ if(RD.io) RD.io.disconnect(); if(RD.doc&&!keep){ RD.doc.destroy().catch(()=>{}); } if(RD.doc&&keep){ const d=RD.doc; setTimeout(()=>d.destroy().catch(()=>{}),0); } RD.doc=null; RD.pages=[]; el("rdPages").innerHTML=""; stopSpeak(); }
 function baseFit(){ const sc=el("rdScroll"), avail=Math.max(200,(sc.clientWidth||window.innerWidth)-24), mw=Math.max(...RD.pages.map(p=>p.w)); return Math.min(avail,1100)/mw; }
@@ -2801,27 +3348,58 @@ function showNote(a,e){ if(!a) return; const p=RD.pages[a.p], pos=placeAt(a.p,[a
   d.querySelector("[data-x]").onclick=()=>d.remove(); d.querySelector("[data-del]").onclick=()=>{ d.remove(); delAnn(a.id); }; void p; void e; }
 /* save annotated copy */
 const hexRgbF=h=>{ const n=parseInt(h.slice(1),16); return rgb((n>>16&255)/255,(n>>8&255)/255,(n&255)/255); };
-async function saveCopy(){ if(!RD.doc) return; if(!RD.ann.length){ toast("Add a highlight, drawing, note or text first."); return; }
+/* Each mark is saved as a real PDF annotation (highlight, underline, ink, text box, sticky note) with its own appearance,
+   so any PDF app can show, move or delete it, and Folio can load it back for editing. */
+const AUTHOR="Folio Workbench";
+async function saveCopy(){ if(!RD.doc) return; if(!RD.ann.length&&!RD.imported){ toast("Add a highlight, drawing, note or text first."); return; }
   busy("rdBusy",true,"Saving a copy…");
   try{ let pd; try{ pd=await PDFDocument.load(copyBytes(RD.bytes)); }catch(e){ throw new Error(RD.pw||/encrypt/i.test(String(e&&e.message))?"This PDF is password-protected. Remove the password with Unlock PDF first, then add your comments.":"This PDF couldn't be edited. Try Repair PDF first."); }
-    const font=await pd.embedFont(StandardFonts.Helvetica), L=PDFLib;
-    for(const a of RD.ann){ const page=pd.getPage(a.p), v=RD.pages[a.p].v1, cv=(x,y)=>v.convertToPdfPoint(x,y), col=hexRgbF(a.c);
-      const box=r=>{ const A=cv(r[0],r[1]), B=cv(r[0]+r[2],r[1]+r[3]); return {x:Math.min(A[0],B[0]),y:Math.min(A[1],B[1]),width:Math.abs(B[0]-A[0]),height:Math.abs(B[1]-A[1])}; };
-      if(a.t==="hl"||a.t==="box") for(const r of a.r) page.drawRectangle({...box(r),color:col,opacity:.38,blendMode:L.BlendMode.Multiply});
-      if(a.t==="ul"||a.t==="st") for(const r of a.r){ const yy=a.t==="ul"?r[1]+r[3]-.6:r[1]+r[3]*.55, A=cv(r[0],yy), B=cv(r[0]+r[2],yy); page.drawLine({start:{x:A[0],y:A[1]},end:{x:B[0],y:B[1]},thickness:Math.max(1,r[3]*.09),color:col}); }
-      if(a.t==="pen") for(let i=1;i<a.pts.length;i++){ const A=cv(...a.pts[i-1]), B=cv(...a.pts[i]); page.drawLine({start:{x:A[0],y:A[1]},end:{x:B[0],y:B[1]},thickness:a.w,color:col,lineCap:L.LineCapStyle.Round}); }
-      if(a.t==="text"){ const lines=a.text.split("\n"), safe=lines.every(l=>{ try{ font.encodeText(l); return true; }catch(e){ return false; } });
-        if(safe) lines.forEach((l,k)=>{ const P2=cv(a.x,a.y+a.s*(1+k*1.2)-a.s*.18); page.drawText(l,{x:P2[0],y:P2[1],size:a.s,font,color:col}); });
-        else { const c=document.createElement("canvas"), sc=4, cx=c.getContext("2d"); cx.font=`${a.s*sc}px system-ui,"Noto Sans Devanagari",sans-serif`; const wmax=Math.max(...lines.map(l=>cx.measureText(l).width))+8; c.width=Math.ceil(wmax); c.height=Math.ceil(a.s*sc*1.25*lines.length+6);
-          cx.font=`${a.s*sc}px system-ui,"Noto Sans Devanagari",sans-serif`; cx.fillStyle=a.c; cx.textBaseline="top"; lines.forEach((l,k)=>cx.fillText(l,2,k*a.s*sc*1.2+2)); const png=await pd.embedPng(await (await blobOf(c,"image/png")).arrayBuffer());
-          const w=c.width/sc, h=c.height/sc, A=cv(a.x,a.y+h); page.drawImage(png,{x:A[0],y:A[1],width:w,height:h}); } }
-      if(a.t==="note"){ const s=18*Math.max(v.width,v.height)/700, A=cv(a.x,a.y+s), B=cv(a.x+s,a.y); const R=[Math.min(A[0],B[0]),Math.min(A[1],B[1]),Math.max(A[0],B[0]),Math.max(A[1],B[1])];
-        page.drawRectangle({x:R[0],y:R[1],width:R[2]-R[0],height:R[3]-R[1],color:col,borderColor:rgb(.48,.36,0),borderWidth:s*.05});
-        const an=pd.context.obj({Type:"Annot",Subtype:"Text",Rect:R,Contents:L.PDFHexString.fromText(a.text),T:L.PDFHexString.fromText("Folio Workbench"),Name:"Comment",C:[1,.83,.23],F:4,Open:false});
-        page.node.addAnnot(pd.context.register(an)); } }
-    pd.setModificationDate(new Date());
-    await saveFile(pdfBlob(await pd.save()),baseName(RD.file.name)+" (annotated).pdf"); store.del("rdAnn:"+RD.key); RD.savedAnn=RD.ann.length; jobDone(); }
+    const L=PDFLib, ctx=pd.context, font=await pd.embedFont(StandardFonts.Helvetica), now=new Date(), gsHl=ctx.obj({Type:"ExtGState",BM:"Multiply",ca:.38,CA:.38});
+    const col=h=>{ const n=parseInt(h.slice(1),16); return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]; };
+    const form=(ops,bb,res)=>ctx.register(ctx.formXObject(ops,{BBox:bb,Matrix:[1,0,0,1,0,0],Resources:res||{}}));
+    const bbox=(pts,pad)=>{ const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]); pad=pad||0; return [Math.min(...xs)-pad,Math.min(...ys)-pad,Math.max(...xs)+pad,Math.max(...ys)+pad]; };
+    const path=(pts)=>pts.map((p,k)=>k?L.lineTo(p[0],p[1]):L.moveTo(p[0],p[1]));
+    for(const a of RD.ann){ const page=pd.getPage(a.p), v=RD.pages[a.p].v1, cv=(x,y)=>v.convertToPdfPoint(x,y), C=col(a.c);
+      const base={Type:"Annot",F:4,C,T:L.PDFHexString.fromText(AUTHOR),NM:L.PDFString.of("folio-"+a.id),M:L.PDFString.fromDate(now),FolioData:L.PDFHexString.fromText(JSON.stringify(a))};
+      let d=null;
+      if(a.t==="hl"||a.t==="box"||a.t==="ul"||a.t==="st"){ const quads=[], ops=[L.pushGraphicsState()], all=[];
+        if(a.t==="hl"||a.t==="box") ops.push(L.setGraphicsState("GS0"),L.setFillingRgbColor(...C)); else ops.push(L.setStrokingRgbColor(...C));
+        for(const r of a.r){ const TL=cv(r[0],r[1]), TR=cv(r[0]+r[2],r[1]), BL=cv(r[0],r[1]+r[3]), BR=cv(r[0]+r[2],r[1]+r[3]); quads.push(...TL,...TR,...BL,...BR); all.push(TL,TR,BL,BR);
+          if(a.t==="hl"||a.t==="box") ops.push(...path([TL,TR,BR,BL]),L.closePath(),L.fill());
+          else { const f=a.t==="ul"?.94:.55, A=cv(r[0],r[1]+r[3]*f), B=cv(r[0]+r[2],r[1]+r[3]*f); ops.push(L.setLineWidth(Math.max(1,r[3]*.09)),L.moveTo(...A),L.lineTo(...B),L.stroke()); } }
+        ops.push(L.popGraphicsState()); const R=bbox(all,1);
+        d={...base,Subtype:a.t==="ul"?"Underline":a.t==="st"?"StrikeOut":"Highlight",Rect:R,QuadPoints:quads,AP:{N:form(ops,R,{ExtGState:{GS0:gsHl}})}};
+        if(a.quote) d.Contents=L.PDFHexString.fromText(a.quote); }
+      else if(a.t==="pen"){ const pts=a.pts.map(p=>cv(p[0],p[1])), R=bbox(pts,a.w), ink=[]; pts.forEach(p=>ink.push(p[0],p[1]));
+        const ops=[L.pushGraphicsState(),L.setStrokingRgbColor(...C),L.setLineWidth(a.w),L.setLineCap(L.LineCapStyle.Round),L.setLineJoin(L.LineJoinStyle.Round),...path(pts),L.stroke(),L.popGraphicsState()];
+        d={...base,Subtype:"Ink",Rect:R,InkList:[ink],BS:{W:a.w,S:"S"},AP:{N:form(ops,R)}}; }
+      else if(a.t==="text"){ const lines=a.text.split("\n"), safe=lines.every(l=>{ try{ font.encodeText(l); return true; }catch(e){ return false; } });
+        let w, ops, res; const lh=a.s*1.2, h=lh*lines.length+a.s*.3;
+        if(safe){ w=Math.max(...lines.map(l=>font.widthOfTextAtSize(l,a.s)))+4; }
+        else { const c=document.createElement("canvas"), sc=4, cx=c.getContext("2d"); cx.font=`${a.s*sc}px system-ui,"Noto Sans Devanagari",sans-serif`; w=Math.max(...lines.map(l=>cx.measureText(l).width))/sc+4; }
+        const TL=cv(a.x,a.y), BR=cv(a.x+w,a.y+h), R=[Math.min(TL[0],BR[0]),Math.min(TL[1],BR[1]),Math.max(TL[0],BR[0]),Math.max(TL[1],BR[1])];
+        if(safe){ ops=[L.beginText(),L.setFontAndSize("F1",a.s),L.setFillingRgbColor(...C)]; lines.forEach((l,k)=>{ ops.push(L.setTextMatrix(1,0,0,1,R[0]+2,R[3]-a.s*(1+k*1.2)+a.s*.18),L.showText(font.encodeText(l))); }); ops.push(L.endText()); res={Font:{F1:font.ref}}; }
+        else { const c=document.createElement("canvas"), sc=4, cx=c.getContext("2d"); c.width=Math.ceil(w*sc); c.height=Math.ceil(h*sc); cx.font=`${a.s*sc}px system-ui,"Noto Sans Devanagari",sans-serif`; cx.fillStyle=a.c; cx.textBaseline="top"; lines.forEach((l,k)=>cx.fillText(l,2*sc,k*lh*sc+2));
+          const png=await pd.embedPng(await (await blobOf(c,"image/png")).arrayBuffer()); ops=[L.pushGraphicsState(),L.concatTransformationMatrix(R[2]-R[0],0,0,R[3]-R[1],R[0],R[1]),L.drawObject("Im1"),L.popGraphicsState()]; res={XObject:{Im1:png.ref}}; }
+        d={...base,Subtype:"FreeText",Rect:R,Contents:L.PDFHexString.fromText(a.text),DA:L.PDFString.of(`/Helv ${a.s} Tf ${C.map(x=>x.toFixed(3)).join(" ")} rg`),BS:{W:0},AP:{N:form(ops,R,res)}}; }
+      else if(a.t==="note"){ const s=18*Math.max(v.width,v.height)/700, A=cv(a.x,a.y+s), B=cv(a.x+s,a.y), R=[Math.min(A[0],B[0]),Math.min(A[1],B[1]),Math.max(A[0],B[0]),Math.max(A[1],B[1])], z=R[2]-R[0];
+        const ops=[L.pushGraphicsState(),L.setFillingRgbColor(...C),L.setStrokingRgbColor(.48,.36,0),L.setLineWidth(z*.05),L.moveTo(R[0],R[1]),L.lineTo(R[2],R[1]),L.lineTo(R[2],R[3]),L.lineTo(R[0],R[3]),L.closePath(),L.fillAndStroke(),
+          L.setStrokingRgbColor(.36,.27,0),L.setLineWidth(z*.08),L.moveTo(R[0]+z*.22,R[3]-z*.35),L.lineTo(R[0]+z*.78,R[3]-z*.35),L.moveTo(R[0]+z*.22,R[3]-z*.55),L.lineTo(R[0]+z*.62,R[3]-z*.55),L.stroke(),L.popGraphicsState()];
+        d={...base,Subtype:"Text",Rect:R,Contents:L.PDFHexString.fromText(a.text),Name:"Comment",Open:false,AP:{N:form(ops,R)}}; }
+      if(d) page.node.addAnnot(ctx.register(ctx.obj(d))); }
+    if(RD.ann.length) pd.getInfoDict().set(L.PDFName.of("FolioAnnots"),L.PDFString.of("1"));
+    pd.setModificationDate(now);
+    await saveFile(pdfBlob(await pd.save()),baseName(RD.file.name).replace(/ \(annotated\)$/,"")+" (annotated).pdf"); store.del("rdAnn:"+RD.key); RD.savedAnn=RD.ann.length; jobDone(); }
   catch(e){ toast(e.message||"Couldn't save the copy.","err"); } finally{ busy("rdBusy",false); } }
+/* Loads comments Folio saved earlier back into the editor, and takes them out of the page so they aren't drawn twice. */
+async function takeFolioAnns(bytes){ const L=PDFLib; let pd; try{ pd=await PDFDocument.load(copyBytes(bytes)); }catch(e){ return null; }
+  const ann=[]; pd.getPages().forEach((page,pi)=>{ const arr=page.node.Annots(); if(!arr) return; const keep=[];
+    for(let k=0;k<arr.size();k++){ const ref=arr.get(k), d=arr.lookup(k); let data=null;
+      try{ const fd=d&&d.lookup&&d.lookup(L.PDFName.of("FolioData")); if(fd) data=JSON.parse(fd.decodeText()); }catch(e){}
+      if(data&&data.t){ data.p=pi; ann.push(data); } else keep.push(ref); }
+    if(keep.length===arr.size()) return; if(keep.length) page.node.set(L.PDFName.of("Annots"),pd.context.obj(keep)); else page.node.delete(L.PDFName.of("Annots")); });
+  if(!ann.length) return null; pd.getInfoDict().delete(L.PDFName.of("FolioAnnots"));
+  return {bytes:(await pd.save()).buffer,ann}; }
 /* more sheet */
 function moreSheet(){ const items=[["save","Save annotated copy",RD.ann.length?`${RD.ann.length} comment${RD.ann.length>1?"s":""} will be written into the PDF`:"Add comments with the pen button first","save"],
    ["goto","Go to page…","Jump straight to a page number","page"],
