@@ -400,6 +400,7 @@ kbd{font-family:var(--f-mono);font-size:11px;padding:2px 6px;border-radius:6px;b
 .pro-acts .run{flex:1 1 100%;margin:0}
 .pro-fine{margin:14px 0 0;color:var(--muted);font-size:12.5px;line-height:1.45}
 .run .pro-lock{font-family:var(--f-mono);font-size:11px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.18)}/*UP15-CSS*/.progx{margin-left:10px;border:1px solid var(--line,#d8dde6);background:transparent;color:inherit;border-radius:999px;padding:3px 12px;font:600 12px/1.4 inherit;font-family:inherit;cursor:pointer}.progx:hover{background:rgba(229,72,77,.1);border-color:#E5484D;color:#C9353A}.res-head .sizes{margin:.25em 0 0;font:600 13px/1.4 ui-monospace,Menlo,monospace;opacity:.8}/*UP15-CSS-END*/
+/*UP17-CSS*/.msg.du p{margin:0 0 8px}.msg.du .du-quick ul{margin:4px 0 0;padding-left:18px}.msg.du .du-quick li{margin:2px 0}.msg.du .du-quick{padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--accent,#5B6CFF) 12%,transparent)}.msg.du .du-from{opacity:.75;font-size:.92em;margin-top:10px}.msg.du blockquote{margin:6px 0 10px;padding:6px 0 6px 12px;border-left:3px solid var(--accent,#5B6CFF);line-height:1.5}.msg.du .du-pg{display:block;font-size:.8em;opacity:.7;margin-bottom:2px}.msg.du .du-quick .du-pg{display:inline}.msg.du mark{background:rgba(255,214,10,.45);color:inherit;border-radius:3px;padding:0 1px}.msg.du .du-note{font-size:.8em;opacity:.65;margin:4px 0 0}/*UP17-CSS-END*/
 /*FX-CSS*//* ===== FX: Scanner + Reader (full-screen views) ===== */
 body.fx-on{overflow:hidden}
 body.fx-on .actionbar{display:none!important}
@@ -1638,6 +1639,129 @@ ${" ".repeat(1200)}
   return {bytes,kept:pages.length-bad.filter(Boolean).length,raster:bad.filter(Boolean).length,reasons,words}; }
 
 /*UP16-JS-END*/
+/*UP17-JS*/
+/* ---------- 1.6: on-device document understanding (no AI, no internet) ----------
+   Used when Claude's AI isn't available (website, Android app). It finds and quotes; it never invents. */
+const DU_STOP=new Set(("a an the and or but if then of to in on at by for with from as is are was were be been being this that these those it its into than which who whom whose what when where why how all any each other such no not only own same so too very can will just should would could may might shall must do does did done have has had i you he she we they them their our your his her my me us about above below over under again further once here there both few more most some nor up down out off also per via upon within without between among including include includes tell give show please mention mentioned say said whats wht").split(" "));
+const DU_GENERIC=new Set("period time date term day days amount rate rates fee fees cost costs charge charges price prices value agreement document contract pdf clause section".split(" "));
+const DU_SYN={commission:["commission","fee","percentage","margin","rate"],rate:["rate","percentage","percent","commission"],fee:["fee","fees","charge","charges","cost","amount","payable"],fees:["fee","fees","charge","charges","cost"],listing:["listing","onboarding","registration","catalogue","catalog"],price:["price","cost","amount","rate","mrp"],cost:["cost","price","amount","charge"],
+  date:["date","dated","effective","effect","commencement","day"],start:["commencement","commence","effective","effect","start","begin","from"],begin:["commencement","effective","effect","start"],long:["period","term","duration","months","years","tenure"],often:["every","frequency","weekly","monthly","days"],end:["expiry","expire","terminate","termination","until"],term:["term","duration","period","tenure","validity"],duration:["duration","term","period","tenure"],terminate:["termination","terminate","cancel","notice"],termination:["termination","terminate","notice"],notice:["notice","days","prior","written"],
+  payment:["payment","pay","payable","settlement","invoice","remit","paid"],pay:["payment","payable","paid","settlement"],settlement:["settlement","payment","payout","remittance"],settled:["settlement","payment","payout"],party:["party","parties","between","made"],parties:["party","parties","between","made"],
+  penalty:["penalty","fine","damages","late","interest"],refund:["refund","return","cancellation"],salary:["salary","ctc","compensation","wage","pay"],deposit:["deposit","security","advance"],gst:["gst","tax","taxes","inclusive","exclusive"],tax:["tax","taxes","gst","tds"],
+  liability:["liability","liable","indemnity","indemnify"],confidential:["confidential","confidentiality","disclose"],law:["law","jurisdiction","courts","governing","arbitration"],dispute:["dispute","arbitration","jurisdiction","courts"],warranty:["warranty","guarantee"],delivery:["delivery","shipping","dispatch","logistics"]};
+const duTok=s=>(String(s).toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu)||[]);
+const duStem=w=>{ if(w.length<=4||/\d/.test(w)) return w; let s=w.replace(/(ies)$/,"y").replace(/(sses)$/,"ss").replace(/([^su])s$/,"$1").replace(/(ments?|ings?|edly|ed|ions?|ive|ly)$/,""); s=s.replace(/e$/,""); return s.length>=3?s:w; };
+const DU_FACT=[
+  {k:"percent",re:/\b\d{1,3}(?:\.\d+)?\s?(?:%|per\s?cent\b|percent\b)/gi},
+  {k:"money",re:/(?:₹|rs\.?|inr|\$|usd|€|eur|£|gbp)\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:lakhs?|crores?|thousand|million|k)\b)?(?:\s?\/-)?|\b\d[\d,]*(?:\.\d+)?\s?(?:rupees|inr|lakhs?|crores?)\b/gi},
+  {k:"date",re:/\b\d{1,2}(?:st|nd|rd|th)?[\s\-\/.](?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*[\s\-\/.,]+\d{2,4}\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s\d{1,2}(?:st|nd|rd|th)?,?\s\d{4}\b|\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b/gi},
+  {k:"period",re:/\b(?:\d+|one|two|three|four|five|six|seven|ten|fifteen|thirty|sixty|ninety)\s?(?:\(\d+\)\s?)?(?:working\s|business\s|calendar\s)?(?:days?|weeks?|months?|years?)\b/gi}];
+function duFacts(s){ const out=[]; DU_FACT.forEach(({k,re})=>{ re.lastIndex=0; let m; while((m=re.exec(s))) out.push({k,v:m[0].replace(/\s+/g," ").trim(),i:m.index}); });
+  return out.sort((a,b)=>a.i-b.i).filter((f,i,a)=>!a.some((g,j)=>j!==i&&g.i<=f.i&&g.i+g.v.length>=f.i+f.v.length&&g.v.length>f.v.length)); }
+/* Splits the PDF into sentences that remember their page; builds word statistics once per file. */
+async function duBuild(buf,p){ const pages=await pdfLines(buf,p), sents=[], heads=[];
+  pages.forEach((rows,pi)=>{ const blocks=toBlocks(rows);
+    blocks.forEach(b=>{ if(!b.t) return; const t=b.t.replace(/\s+/g," ").trim(); if(!t) return;
+      if(b.k==="h1"||b.k==="h2"||(t.length<70&&/^((\d+(\.\d+)*|[A-Z]|[IVX]+)[.)]\s+)?[A-Z][A-Za-z ,&/'-]{2,60}:?$/.test(t)&&!/[.;]$/.test(t))){ heads.push({t,p:pi+1,at:sents.length}); return; }
+      const parts=t.split(/(?<![\s(](?:Rs|Re|No|Nos|Mr|Mrs|Ms|Dr|Ltd|Pvt|Co|Inc|Sr|Jr|St|Cl|Art|Sec|vs|viz|approx|e\.g|i\.e|etc)\.)(?<=[.!?।;])\s+(?=[\p{Lu}\p{N}(“"'‘\u0900-\u097F])/u);
+      parts.forEach(s=>{ s=s.trim(); if(!s) return; while(s.length>420){ const cut=s.lastIndexOf(",",400)>200?s.lastIndexOf(",",400)+1:s.lastIndexOf(" ",400); sents.push({s:s.slice(0,cut).trim(),p:pi+1}); s=s.slice(cut).trim(); } if(s) sents.push({s,p:pi+1}); }); }); });
+  const cnt=new Map(); sents.forEach(x=>{ const k=x.s.toLowerCase(); cnt.set(k,(cnt.get(k)||0)+1); }); sents.forEach(x=>x.rep=cnt.get(x.s.toLowerCase()));
+  const df=new Map(); sents.forEach(x=>{ x.w=duTok(x.s).filter(w=>!DU_STOP.has(w)).map(duStem); x.set=new Set(x.w); x.set.forEach(w=>df.set(w,(df.get(w)||0)+1)); });
+  const N=sents.length||1, avg=sents.reduce((a,x)=>a+x.w.length,0)/N||1, idf=w=>Math.log(1+(N-(df.get(w)||0)+.5)/((df.get(w)||0)+.5));
+  sents.forEach((x,i)=>{ x.i=i; x.head=null; for(let k=heads.length-1;k>=0;k--) if(heads[k].at<=i){ x.head=heads[k].t; break; } });
+  const hw=new Set(); heads.forEach(h=>duTok(h.t).forEach(w=>hw.add(duStem(w))));
+  return {sents,heads,df,hw,N,avg,idf,pages:pages.length,chars:sents.reduce((a,x)=>a+x.s.length,0)}; }
+const duEsc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function duMark(s,terms){ const parts=duEsc(s).split(/([\p{L}\p{M}\p{N}]+)/u); return parts.map(w=>terms.has(duStem(w.toLowerCase()))?`<mark>${w}</mark>`:w).join(""); }
+/* Answer a question from the document: best passages (BM25 with synonyms), plus the numbers next to the words asked about. */
+function duAnswer(D,q){ const qw=duTok(q).filter(w=>!DU_STOP.has(w)&&!/^(long|often|much|many)$/.test(w)||DU_SYN[w]), terms=new Map(), mainWords=[];
+  const synOf=w=>DU_SYN[w]||DU_SYN[w.replace(/s$/,"")]||DU_SYN[duStem(w)]||[];
+  qw.forEach(w=>{ const s=duStem(w); if(!DU_STOP.has(w)&&!/^(long|often|much|many)$/.test(w)){ terms.set(s,DU_GENERIC.has(w)?.6:1); mainWords.push({w,s,syn:synOf(w).map(duStem)}); } synOf(w).forEach(x=>{ const t=duStem(x); if(!terms.has(t)) terms.set(t,.45); }); });
+  const present=t=>D.df.has(t)||D.hw.has(t);
+  if(!terms.size) return {none:true};
+  const missing=mainWords.filter(m=>m.w.length>3&&!DU_GENERIC.has(m.w)&&!present(m.s)&&!m.syn.some(present));
+  const k1=1.3, b=.7, score=x=>{ let sc=0; const tf=new Map(); x.w.forEach(w=>tf.set(w,(tf.get(w)||0)+1));
+    terms.forEach((wt,t)=>{ const f=tf.get(t)||0; if(f) sc+=wt*D.idf(t)*(f*(k1+1))/(f+k1*(1-b+b*x.w.length/D.avg)); });
+    const hit=mainWords.filter(m=>!DU_GENERIC.has(m.w)&&x.set.has(m.s)).length; if(hit>1) sc*=1+.35*(hit-1);
+    if(x.head&&duTok(x.head).some(w=>terms.get(duStem(w))===1)) sc*=1.3; if(x.rep>2) sc*=.3; return sc; };
+  const ranked=D.sents.map(x=>({x,sc:score(x)})).filter(r=>r.sc>0).sort((a,b)=>b.sc-a.sc);
+  const asksWho=/\b(who|parties|party)\b/i.test(q);
+  let lead=null; if(asksWho){ const m=D.sents.find(x=>/\bbetween\s+.{3,160}?\s+and\s+/i.test(x.s)); if(m){ lead=m; const mm=m.s.match(/\bbetween\s+([\s\S]{3,160}?)\s+and\s+([\s\S]{3,160}?)(?:[,.;(]|$)/i); if(mm) lead.parties=[mm[1].trim(),mm[2].trim()]; } }
+  if((!ranked.length||ranked[0].sc<.8)&&!lead) return {none:true,terms,missing};
+  const picked=[]; if(lead) picked.push({x:lead,sc:99});
+  for(const r of ranked){ if(picked.length>=3||r.sc<ranked[0].sc*.3) break; if(picked.some(o=>Math.abs(o.x.i-r.x.i)<=1)) continue; picked.push(r); }
+  const passages=picked.map(r=>{ const i=r.x.i, ctx=[D.sents[i-1],r.x,D.sents[i+1]].filter(y=>y&&y.p===r.x.p&&(y===r.x||y.s.length<240)&&!(y!==r.x&&y.rep>2));
+    return {p:r.x.p,head:r.x.head,text:ctx.map(y=>y.s).join(" ")}; });
+  /* the numbers the question is about, one aspect (main word) at a time */
+  const kinds=new Set(); if(/rate|percent|%|commission|interest|discount|share/i.test(q)) kinds.add("percent"); if(/fee|cost|price|charge|amount|salary|deposit|pay|rent|rs|₹|rupee|fine|penalt/i.test(q)) kinds.add("money").add("percent");
+  if(/when|date|start|begin|effective|end|expir|sign/i.test(q)) kinds.add("date"); if(/how long|term|period|duration|notice|often|within|days|months|years|deadline|time/i.test(q)) kinds.add("period");
+  if(!kinds.size&&!asksWho) ["percent","money","date","period"].forEach(k=>kinds.add(k));
+  const facts=[], aspects=mainWords.filter(m=>!DU_GENERIC.has(m.w)&&(present(m.s)||m.syn.some(present))), useAsp=aspects.length?aspects:mainWords.filter(m=>present(m.s));
+  const snip=(s,f)=>{ const a=s.slice(0,f.i).split(/\s+/).slice(-7).join(" "), z=s.slice(f.i+f.v.length).split(/\s+/).slice(0,6).join(" "); return {a,z}; };
+  for(const asp of useAsp){ const rel=new Set([asp.s,...asp.syn]);
+    const cands=D.sents.filter(x=>[...rel].some(t=>x.set.has(t))&&!(x.rep>2)&&duFacts(x.s).some(f=>kinds.has(f.k))).map(x=>({x,sc:score(x)})).sort((a,b)=>b.sc-a.sc);
+    const keep=cands.filter(c=>c.sc>=(cands[0]?cands[0].sc*.55:0)).slice(0,3);
+    for(const c of keep){ for(const f of duFacts(c.x.s)){ if(!kinds.has(f.k)||facts.length>=6) continue; if(facts.some(o=>o.v===f.v&&o.p===c.x.p)) continue;
+        const near=[...c.x.s.toLowerCase().matchAll(/[\p{L}\p{M}]+/gu)].some(m=>(rel.has(duStem(m[0]))||terms.get(duStem(m[0]))===1)&&Math.abs(m.index-f.i)<110); if(!near) continue; facts.push({v:f.v,...snip(c.x.s,f),p:c.x.p}); } } }
+  return {passages,facts,terms,missing,parties:lead&&lead.parties,leadP:lead&&lead.p}; }
+function duAnswerHtml(D,q){ const r=duAnswer(D,q);
+  const top=()=>[...D.df.entries()].filter(([w])=>w.length>3&&!/^\d+$/.test(w)).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([w])=>w);
+  if(r.none){ const t=top(); return `<p>I couldn't find that in this document${r.missing&&r.missing.length?`: it doesn't mention ${r.missing.map(m=>`“${duEsc(m.w)}”`).join(" or ")}`:""}. Try other words${t.length?`, like ${t.map(w=>`“${duEsc(w)}”`).join(", ")}`:""}.</p>`; }
+  const terms=new Set([...r.terms.keys()]); let h="";
+  if(r.missing.length) h+=`<p class="du-quick">This document doesn't mention ${r.missing.map(m=>`“${duEsc(m.w)}”`).join(" or ")}.</p>`;
+  else if(r.parties) h+=`<p class="du-quick"><b>Parties:</b> ${duEsc(r.parties[0])} <i>and</i> ${duEsc(r.parties[1])} <span class="du-pg">(p. ${r.leadP})</span></p>`;
+  else if(r.facts.length) h+=`<div class="du-quick"><b>Quick answer:</b><ul>${r.facts.map(f=>`<li>…${duEsc(f.a)} <b>${duEsc(f.v)}</b>${(()=>{ const z=f.z.replace(/^[.,;:'’]+\s*/,m=>m.trim()==="'"||m.trim()==="’"?m:""); return /^['’]/.test(z)?duEsc(z)+"…":z?" "+duEsc(z)+"…":""; })()} <span class="du-pg">(p. ${f.p})</span></li>`).join("")}</ul></div>`;
+  h+=`<p class="du-from">${r.missing.length?"Closest parts of the document":r.facts.length||r.parties?"Where it says this":"Most relevant parts of the document"}:</p>`+r.passages.map(x=>`<blockquote class="du-q"><span class="du-pg">Page ${x.p}${x.head?` · ${duEsc(x.head)}`:""}</span>${duMark(x.text,terms)}</blockquote>`).join("");
+  return h+`<p class="du-note">Found on your device: these are the document's own words, not an AI answer. Check the page before relying on it.</p>`; }
+/* Extractive summary: the sentences that carry the document's main words, plus key facts. */
+function duSummary(D,style){ const S=D.sents.filter(x=>x.rep<=2&&x.w.length>=6&&x.w.length<=70&&!/^(page|signature|signed|witness|name|date|place)\b/i.test(x.s)); if(!S.length) return null;
+  const tf=new Map(); D.sents.forEach(x=>x.w.forEach(w=>tf.set(w,(tf.get(w)||0)+1))); const kw=w=>{ const t=tf.get(w)||0; return t<2||/^\d+$/.test(w)?0:Math.log(1+t)*D.idf(w)/Math.log(2+D.N); };
+  S.forEach(x=>{ let s=0; x.set.forEach(w=>s+=kw(w)); x.score=s/Math.sqrt(x.w.length+4)+(duFacts(x.s).length?.25:0)+(x.i<4?.3:0); });
+  const pick=(arr,n)=>{ const out=[]; for(const x of arr.slice().sort((a,b)=>b.score-a.score)){ if(out.length>=n) break; if(out.some(o=>{ let c=0; x.set.forEach(w=>{ if(o.set.has(w)) c++; }); return c/Math.min(x.set.size,o.set.size)>.6; })) continue; out.push(x); } return out; };
+  let md="";
+  const used=[]; const pick0=pick; const pickU=(arr,n)=>{ const r=pick0(arr.filter(x=>!used.includes(x)),n); used.push(...r); return r; };
+  if(style==="detailed"&&D.heads.length>=2){ const secs=D.heads.map((h,k)=>({h,items:S.filter(x=>x.i>=h.at&&(k+1>=D.heads.length||x.i<D.heads[k+1].at))})).filter(s=>s.items.length);
+    secs.slice(0,14).forEach(s=>{ md+=`## ${s.h.t} (p. ${s.h.p})\n`+pickU(s.items,s.items.length>6?3:2).sort((a,b)=>a.i-b.i).map(x=>`- ${x.s}`).join("\n")+"\n\n"; }); }
+  else if(style==="brief") md=pick(S,5).sort((a,b)=>a.i-b.i).map(x=>x.s).join(" ")+"\n\n";
+  else md=pick(S,Math.min(10,Math.max(5,Math.round(D.N/12)))).sort((a,b)=>a.i-b.i).map(x=>`- ${x.s} (p. ${x.p})`).join("\n")+"\n\n";
+  /* key facts */
+  const all=D.sents.map(x=>x.s).join(" "), facts={percent:[],money:[],date:[],period:[]};
+  D.sents.forEach(x=>duFacts(x.s).forEach(f=>{ const arr=facts[f.k]; if(arr.length<8&&!arr.some(a=>a.v.toLowerCase()===f.v.toLowerCase())){ const before=x.s.slice(Math.max(0,f.i-60),f.i).replace(/^\S*\s/,"").trim(); arr.push({v:f.v,ctx:before.split(/\s+/).slice(-6).join(" "),p:x.p}); } }));
+  const parties=(all.match(/\bbetween\s+(.{3,90}?)\s+(?:\(|,|and)\s/i)||[])[1], lines=[];
+  if(parties) { const m=all.match(/\bbetween\s+([\s\S]{3,160}?)\s+and\s+([\s\S]{3,160}?)[,.(]/i); if(m) lines.push(`- **Parties:** ${m[1].replace(/\s+/g," ").trim()} and ${m[2].replace(/\s+/g," ").trim()}`); }
+  const L=(lab,arr)=>{ if(arr.length) lines.push(`- **${lab}:** `+arr.map(f=>`${f.v}${f.ctx?` (${f.ctx}…, p. ${f.p})`:` (p. ${f.p})`}`).join("; ")); };
+  L("Amounts",facts.money); L("Percentages",facts.percent); L("Dates",facts.date); L("Time periods",facts.period);
+  if(lines.length) md+=`## Key facts\n${lines.join("\n")}\n`;
+  return md.trim(); }
+/* Quiz questions built from the document's own sentences. */
+function duQuiz(D,type,n,lvl){ const cands=[]; const caps=new Map();
+  D.sents.forEach(x=>{ (x.s.match(/\b[A-Z][a-z]+(?:\s+(?:of\s+)?[A-Z][a-z]+)+\b/g)||[]).forEach(c=>caps.set(c,(caps.get(c)||0)+1)); });
+  const tf=new Map(); D.sents.forEach(x=>x.w.forEach(w=>tf.set(w,(tf.get(w)||0)+1)));
+  D.sents.forEach(x=>{ const wc=x.s.split(/\s+/).length; if(wc<7||wc>40) return; const fs=duFacts(x.s);
+    if(fs.length&&lvl!=="hard") cands.push({x,ans:fs[0].v,kind:fs[0].k,at:fs[0].i});
+    else { const c=[...caps.keys()].find(c=>x.s.includes(c)); if(c&&lvl!=="hard"){ cands.push({x,ans:c,kind:"name",at:x.s.indexOf(c)}); return; }
+      const words=x.s.match(/\b[\p{L}]{6,}\b/gu)||[], best=words.filter(w=>!DU_STOP.has(w.toLowerCase())).sort((a,b)=>(D.idf(duStem(b.toLowerCase()))*Math.log(1+(tf.get(duStem(b.toLowerCase()))||0)))-(D.idf(duStem(a.toLowerCase()))*Math.log(1+(tf.get(duStem(a.toLowerCase()))||0))))[0];
+      if(best&&(tf.get(duStem(best.toLowerCase()))||0)>=2) cands.push({x,ans:best,kind:"word",at:x.s.indexOf(best)}); } });
+  const pool=k=>cands.filter(c=>c.kind===k).map(c=>c.ans), seen=new Set(), chosen=[];
+  cands.sort((a,b)=>((b.kind!=="word")-(a.kind!=="word"))||(a.x.i%7)-(b.x.i%7)).forEach(c=>{ if(chosen.length<n&&!seen.has(c.ans.toLowerCase())&&!chosen.some(o=>Math.abs(o.x.i-c.x.i)<2)){ seen.add(c.ans.toLowerCase()); chosen.push(c); } });
+  chosen.sort((a,b)=>a.x.i-b.x.i);
+  const capsL=[...caps.keys()];
+  const fake=(c,k)=>{ let p=[...new Set(pool(c.kind))].filter(v=>v.toLowerCase()!==c.ans.toLowerCase());
+    if(p.length<k&&c.kind==="date"){ const m=c.ans.match(/\d{4}|\d{2}$/); [1,-1,2].forEach(d=>{ if(m) p.push(c.ans.replace(m[0],String(+m[0]+d).padStart(m[0].length,"0"))); }); }
+    if(p.length<k&&(c.kind==="name"||c.kind==="word")) p=p.concat(capsL.filter(v=>v!==c.ans&&!c.x.s.includes(v)));
+    if(p.length<k&&/\d/.test(c.ans)&&c.kind!=="date"){ const num=parseFloat(c.ans.replace(/[^\d.]/g,"")); [1.5,.5,2,.75,1.25].forEach(m=>{ const v=c.ans.replace(/\d[\d,]*(\.\d+)?/,String(Math.round(num*m*100)/100).replace(/\B(?=(\d{3})+(?!\d))/g,",")); if(v!==c.ans) p.push(v); }); }
+    if(p.length<k) p=p.concat(cands.filter(o=>o.kind===c.kind&&o.ans!==c.ans).map(o=>o.ans));
+    return [...new Set(p)].sort((a,b)=>((a.length*7+b.length)%5)-2).slice(0,k); };
+  const qs=[], key=[]; const order=["mcq","tf","short"];
+  chosen.forEach((c,k)=>{ const t=type==="mix"?order[k%3]:type, blank=c.x.s.slice(0,c.at)+"_____"+c.x.s.slice(c.at+c.ans.length);
+    if(t==="mcq"){ const opts=[c.ans,...fake(c,3)]; while(opts.length<4) opts.push("None of these"); const rot=k%4; const o=opts.slice(); [o[0],o[rot]]=[o[rot],o[0]];
+      qs.push(`${k+1}. ${blank}\n   A) ${o[0]}\n   B) ${o[1]}\n   C) ${o[2]}\n   D) ${o[3]}`); key.push(`${k+1}. ${"ABCD"[rot]}) ${c.ans} (p. ${c.x.p})`); }
+    else if(t==="tf"){ const lie=k%2===1&&fake(c,1)[0], stmt=lie?c.x.s.slice(0,c.at)+lie+c.x.s.slice(c.at+c.ans.length):c.x.s;
+      qs.push(`${k+1}. True or false: ${stmt}`); key.push(`${k+1}. ${lie?`False. The document says “${c.ans}” (p. ${c.x.p})`:`True (p. ${c.x.p})`}`); }
+    else { qs.push(`${k+1}. Fill in the blank: ${blank}`); key.push(`${k+1}. ${c.ans} (p. ${c.x.p})`); } });
+  if(!qs.length) return null; return {md:qs.join("\n\n")+"\n\n## Answer key\n"+key.join("\n"),n:qs.length}; }
+
+/*UP17-JS-END*/
 /* ---------- tools ---------- */
 const GROUPS=["Organize","Optimize & repair","Convert to PDF","Convert from PDF","Edit & sign","Security","AI & OCR"];
 const TOOLS=[
@@ -2031,13 +2155,15 @@ const TOOLS=[
     if(o.out==="both") files.push({name:b+".docx",blob:await makeDocx(pagesToBlocks(txt))});
     files.push({name:b+".txt",blob:new Blob([txt],{type:"text/plain"})});
     return {files,sum:`${eng==="tess"?"On-device":"AI"} OCR read ${pages} page${pages>1?"s":""}.${skipped?` ${skipped} non-Latin line${skipped>1?"s are":" is"} in the text file but not the hidden layer.`:""}`,preview:txt}; }},
- {id:"summary",g:6,code:"SUM",ai:true,name:"AI summarizer",desc:"Get the key points of a long PDF in seconds.",accept:"pdf",btn:"Summarize",
+ {id:"summary",g:6,code:"SUM",ai:"both",offline:true,name:"AI summarizer",desc:"Get the key points of a long PDF in seconds.",accept:"pdf",btn:"Summarize",
   opts:()=>F("Style",R("style",[["brief","Short paragraph"],["points","Key points"],["detailed","Detailed, by section"]],"points"))+F("Language",S("lang",[["the document's language","Same as document"],["English","English"],["Hindi","Hindi"],["Spanish","Spanish"],["French","French"],["German","German"]],"the document's language"))+AINOTE,
-  async run(p,o,live){ const it=pdfOne(); p("Reading text",.1); const raw=await docText(it.buf), c=capText(raw); if(raw.replace(/\[Page \d+\]/g,"").trim().length<40) throw new Error("No text found. This looks like a scanned PDF; run OCR PDF first.");
+  async run(p,o,live){ const it=pdfOne(); if(!(await getSample())){ const D=await duBuild(it.buf,(m,f)=>p(m,f*.8)); if(D.chars<40) throw new Error("No text found. This looks like a scanned PDF; run OCR PDF first.");
+      p("Picking the key points",.9); const md=duSummary(D,o.style); if(!md) throw new Error("This document is too short to summarize.");
+      return {files:[{name:baseName(it.file.name)+"_summary.docx",blob:await makeDocx(mdToBlocks(md))},{name:baseName(it.file.name)+"_summary.md",blob:new Blob([md],{type:"text/markdown"})}],sum:"Made on your device: the document's most important sentences and key facts, with page numbers.",preview:md}; } p("Reading text",.1); const raw=await docText(it.buf), c=capText(raw); if(raw.replace(/\[Page \d+\]/g,"").trim().length<40) throw new Error("No text found. This looks like a scanned PDF; run OCR PDF first.");
     const how={brief:"one tight paragraph of 4-6 sentences",points:"6-10 bullet points, most important first, each one sentence",detailed:"a structured summary with a short '## ' heading per main section and 2-4 bullets under each"}[o.style];
     p("Writing summary",.4); const md=await ai(`Summarize the document below as ${how}. Write in ${o.lang}. Use plain Markdown. Cite page numbers like (p. 3) where useful. Do not add a preamble.\n\n<document>\n${c.t}\n</document>`,{onText:({text})=>live(text)});
     return {files:[{name:baseName(it.file.name)+"_summary.docx",blob:await makeDocx(mdToBlocks(md))},{name:baseName(it.file.name)+"_summary.md",blob:new Blob([md],{type:"text/markdown"})}],sum:c.cut?"Summary of the first ~90,000 characters.":"Summary ready.",preview:md}; }},
- {id:"chat",g:6,code:"ASK",ai:true,name:"Chat with PDF",desc:"Ask questions and get answers that cite the page.",accept:"pdf",noRun:true,noSave:true,
+ {id:"chat",g:6,code:"ASK",ai:"both",offline:true,name:"Chat with PDF",desc:"Ask questions and get answers that cite the page.",accept:"pdf",noRun:true,noSave:true,
   opts:()=>AINOTE+`<p class="note">Answers come only from this PDF and name the pages they rely on.</p>`,
   async onFiles(){ await buildChat(); }},
  {id:"translate",g:6,code:"TRN",ai:true,name:"Translate PDF",desc:"Translate a document's text into another language.",accept:"pdf",btn:"Translate",
@@ -2055,9 +2181,11 @@ const TOOLS=[
       files.unshift({name:b+".pdf",blob:await rasterHtmlToPdf(html,"",{size:"A4",margin:50})}); }
     else files.push({name:b+".txt",blob:new Blob([outT],{type:"text/plain"})});
     return {files,sum:`Translated ${pages.length} pages into ${lang}.`,preview:outT}; }},
- {id:"quiz",g:6,code:"QUIZ",ai:true,name:"AI question generator",desc:"Make quiz or study questions with answers from a PDF.",accept:"pdf",btn:"Generate questions",
+ {id:"quiz",g:6,code:"QUIZ",ai:"both",offline:true,name:"AI question generator",desc:"Make quiz or study questions with answers from a PDF.",accept:"pdf",btn:"Generate questions",
   opts:()=>F("Question type",R("type",[["mcq","Multiple choice"],["tf","True / false"],["short","Short answer"],["mix","Mixed"]],"mcq"))+F("How many",R("n",[["5","5"],["10","10"],["20","20"]],"10"))+F("Difficulty",R("lvl",[["easy","Easy"],["medium","Medium"],["hard","Hard"]],"medium"))+AINOTE,
-  async run(p,o,live){ const it=pdfOne(); p("Reading text",.1); const raw=await docText(it.buf), c=capText(raw); if(raw.replace(/\[Page \d+\]/g,"").trim().length<40) throw new Error("No text found. This looks like a scanned PDF; run OCR PDF first.");
+  async run(p,o,live){ const it=pdfOne(); if(!(await getSample())){ const D=await duBuild(it.buf,(m,f)=>p(m,f*.8)); if(D.chars<40) throw new Error("No text found. This looks like a scanned PDF; run OCR PDF first.");
+      p("Writing questions",.9); const r=duQuiz(D,o.type,+o.n,o.lvl); if(!r) throw new Error("Couldn't find enough facts in this document to make questions.");
+      return {files:[{name:baseName(it.file.name)+"_questions.docx",blob:await makeDocx(mdToBlocks(r.md))},{name:baseName(it.file.name)+"_questions.md",blob:new Blob([r.md],{type:"text/markdown"})}],sum:`${r.n} question${r.n>1?"s":""} with an answer key, made on your device from the document's own sentences.${r.n<+o.n?` (This document had facts for ${r.n}.)`:""}`,preview:r.md}; } p("Reading text",.1); const raw=await docText(it.buf), c=capText(raw); if(raw.replace(/\[Page \d+\]/g,"").trim().length<40) throw new Error("No text found. This looks like a scanned PDF; run OCR PDF first.");
     const type={mcq:"multiple-choice questions with options A-D",tf:"true/false statements",short:"short-answer questions",mix:"a mix of multiple-choice, true/false and short-answer questions"}[o.type];
     p("Writing questions",.4); const md=await ai(`Write ${o.n} ${o.lvl} ${type} that test understanding of the document below. Number them. After all questions, add a "## Answer key" section giving each answer and the page it comes from. Plain Markdown, no preamble.\n\n<document>\n${c.t}\n</document>`,{onText:({text})=>live(text)});
     return {files:[{name:baseName(it.file.name)+"_questions.docx",blob:await makeDocx(mdToBlocks(md))},{name:baseName(it.file.name)+"_questions.md",blob:new Blob([md],{type:"text/markdown"})}],sum:`${o.n} questions with an answer key.`,preview:md}; }},
@@ -2150,6 +2278,7 @@ function open(t){
   $("optReset").hidden=!!t.noSave;
   $("run").hidden=!!t.noRun; $("steps").hidden=!!t.noRun;
   $("extra").innerHTML=""; $("results").hidden=true; $("err").hidden=true; $("prog").hidden=true;
+  if(t.offline) getSample().then(s=>{ if(!s&&cur===t){ const n=$("aiNote"); if(n) n.textContent="Runs on your device: no AI and no internet needed, and your file never leaves your phone. It finds and quotes the document's own words."; } });
   if(t.ai===true) getSample().then(s=>{ if(!s&&cur===t){ const n=$("aiNote"); if(n) n.textContent="AI tools work when this app is open inside Claude. In this view they can't run."; } });
   const rec=(store.get("recent")||[]).filter(x=>x!==t.id); rec.unshift(t.id); store.set("recent",rec.slice(0,8));
   renderFiles(); window.scrollTo({top:0});
@@ -2561,11 +2690,14 @@ async function buildForm(){
 /* ---------- chat ---------- */
 async function buildChat(){
   $("extra").innerHTML=`<p class="empty">Reading the document…</p>`;
-  const raw=await docText(pdfOne().buf); CHAT={text:capText(raw).t,hist:[]};
+  const raw=await docText(pdfOne().buf), live=!!(await getSample()); CHAT={text:capText(raw).t,hist:[],D:null};
   if(raw.replace(/\[Page \d+\]/g,"").trim().length<40){ $("extra").innerHTML=`<p class="empty">No text found. This looks like a scanned PDF; run OCR PDF first, then chat with the result.</p>`; return; }
-  $("extra").innerHTML=`<div class="chat"><div class="chatlog" id="chatLog"><div class="msg ai">Ask anything about “${esc(pdfOne().file.name)}”. For example: What are the key dates? Who are the parties? Summarize section 3.</div></div><form class="chatbar" id="chatForm"><input id="chatIn" placeholder="Ask about this PDF" autocomplete="off"><button class="dl primary" type="submit">Ask</button></form></div>`;
+  $("extra").innerHTML=`<div class="chat"><div class="chatlog" id="chatLog"><div class="msg ai">${live?`Ask anything about “${esc(pdfOne().file.name)}”. For example: What are the key dates? Who are the parties? Summarize section 3.`:`Ask anything about “${esc(pdfOne().file.name)}”, like “What's the commission rate?” or “What is the notice period?”. Folio searches the document on your device and shows the exact lines and pages.`}</div></div><form class="chatbar" id="chatForm"><input id="chatIn" placeholder="Ask about this PDF" autocomplete="off"><button class="dl primary" type="submit">Ask</button></form></div>`;
   $("chatForm").addEventListener("submit",async e=>{ e.preventDefault(); const q=$("chatIn").value.trim(); if(!q) return; $("chatIn").value="";
     const log=$("chatLog"), me=document.createElement("div"); me.className="msg me"; me.textContent=q; log.appendChild(me);
+    if(!(await getSample())){ const a=document.createElement("div"); a.className="msg ai du"; a.textContent="Searching…"; log.appendChild(a); log.scrollTop=log.scrollHeight;
+      try{ if(!CHAT.D) CHAT.D=await duBuild(pdfOne().buf); a.innerHTML=duAnswerHtml(CHAT.D,q); }catch(err){ a.textContent=err.message||"Couldn't search this document."; a.style.color="var(--bad)"; }
+      log.scrollTop=log.scrollHeight; $("chatIn").focus(); return; }
     const a=document.createElement("div"); a.className="msg ai"; a.textContent="Thinking…"; log.appendChild(a); log.scrollTop=log.scrollHeight;
     const msgs=[], pre=`Answer questions using only the document below. Cite pages like (p. 4). If the answer isn't in the document, say so plainly. Be concise. Reply in the language of the question.\n\n<document>\n${CHAT.text}\n</document>\n\nQuestion: `;
     CHAT.hist.forEach((h,i)=>{ msgs.push({role:"user",content:(i?"":pre)+h.q}); msgs.push({role:"assistant",content:h.a}); });
